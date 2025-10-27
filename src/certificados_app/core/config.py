@@ -18,6 +18,11 @@ class Settings(BaseSettings):
     DB_PORT: int = 5432
     DB_NAME: str
     
+    # API Settings
+    API_PREFIX: str = "/api"
+    API_VERSION: str = "0.0.1"
+    CORS_ORIGINS: list[str] = ["*"]
+    
     @property
     def DB_URL(self) -> str:
         return f"{self.DB_DRIVER}://{self.DB_USER}:{self.DB_PASSWORD}@{self.DB_HOST}:{self.DB_PORT}/{self.DB_NAME}"
