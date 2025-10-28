@@ -1,9 +1,9 @@
 import pytest
-from datetime import datetime
+from datetime import datetime, timedelta
 from sqlalchemy.exc import IntegrityError
 
 from certificados_app.api.v1.repos import logs_repo
-from certificados_app.api.v1.models.dto_logs import LogCreate
+from certificados_app.api.v1.models.dto_logs import LogCreate, LogFilter
 from certificados_app.core.enum import Level, Status
 
 
@@ -39,7 +39,6 @@ class TestCreateLogsRepo:
         assert result.result == log_data.result
         
         # Verify it was actually saved to database
-        db_session.commit()
         db_log = db_session.query(logs_repo.LogSchema).filter_by(id=result.id).first()
         assert db_log is not None
         assert db_log.facility == log_data.facility
@@ -184,7 +183,6 @@ class TestCreateLogsRepo:
         
         # Act
         result = logs_repo.create(log_data, db_session)
-        db_session.commit()
         
         # Assert - Query the database directly
         from certificados_app.db.schemas import LogSchema
@@ -197,3 +195,304 @@ class TestCreateLogsRepo:
         assert db_log.message == log_data.message
         assert db_log.created_at is not None
         assert db_log.updated_at is not None
+
+class TestGetLogsRepo:
+    
+    def _clean_database(self, db_session):
+        """Helper method to clean the database before each test"""
+        from certificados_app.db.schemas import LogSchema
+        db_session.query(LogSchema).delete()
+        db_session.flush()
+    
+    def _create_test_logs(self, db_session):
+        """Helper method to create test logs with different properties"""
+        test_logs = [
+            LogCreate(
+                timestamp=datetime.now() - timedelta(hours=3),
+                facility="auth_service",
+                event_name="user_login",
+                level=Level.INFO,
+                message="User logged in successfully",
+                status=Status.SUCCESS,
+                details={"user_id": 123, "ip": "192.168.1.1"}
+            ),
+            LogCreate(
+                timestamp=datetime.now() - timedelta(hours=2),
+                facility="payment_service",
+                event_name="payment_processed",
+                level=Level.INFO,
+                message="Payment processed successfully",
+                status=Status.SUCCESS,
+                details={"amount": 100.0, "currency": "USD"}
+            ),
+            LogCreate(
+                timestamp=datetime.now() - timedelta(hours=1),
+                facility="auth_service",
+                event_name="login_failed",
+                level=Level.ERROR,
+                message="Invalid credentials provided",
+                status=Status.FAILURE,
+                details={"attempts": 3, "ip": "192.168.1.2"}
+            ),
+            LogCreate(
+                timestamp=datetime.now() - timedelta(minutes=30),
+                facility="notification_service",
+                event_name="email_sent",
+                level=Level.DEBUG,
+                message="Email notification sent",
+                status=Status.SUCCESS,
+                details={"recipient": "user@example.com"}
+            ),
+            LogCreate(
+                timestamp=datetime.now() - timedelta(minutes=15),
+                facility="database_service",
+                event_name="connection_lost",
+                level=Level.CRITICAL,
+                message="Database connection lost",
+                status=Status.FAILURE,
+                details={"retry_count": 5}
+            )
+        ]
+        
+        created_logs = []
+        for log_data in test_logs:
+            result = logs_repo.create(log_data, db_session)
+            created_logs.append(result)
+        
+        return created_logs
+
+    def test_get_all_logs_no_filter(self, db_session):
+        """Test getting all logs without any filter"""
+        # Arrange
+        self._clean_database(db_session)
+        self._create_test_logs(db_session)
+        
+        # Act
+        log_filter = LogFilter()
+        logs = logs_repo.get(log_filter, db_session)
+        
+        # Assert
+        assert len(logs) == 5
+        assert all(log.id is not None for log in logs)
+
+    def test_get_logs_by_date_range(self, db_session):
+        """Test getting logs within a specific date range"""
+        # Arrange
+        self._clean_database(db_session)
+        self._create_test_logs(db_session)
+        start_date = datetime.now() - timedelta(hours=2, minutes=30)
+        end_date = datetime.now() - timedelta(minutes=35)
+        
+        # Act
+        log_filter = LogFilter(
+            start_date=start_date,
+            end_date=end_date
+        )
+        logs = logs_repo.get(log_filter, db_session)
+        
+        # Assert
+        assert len(logs) == 2  # Should get 2 logs in this range (2 hours ago and 1 hour ago)
+        for log in logs:
+            assert log.timestamp >= start_date
+            assert log.timestamp <= end_date
+        
+        # Verify we got the expected logs
+        log_facilities = {log.facility for log in logs}
+        expected_facilities = {"payment_service", "auth_service"}  # The 2 logs in range
+        assert log_facilities == expected_facilities
+
+    def test_get_logs_by_level(self, db_session):
+        """Test getting logs filtered by level"""
+        # Arrange
+        self._clean_database(db_session)
+        self._create_test_logs(db_session)
+        
+        # Act
+        log_filter = LogFilter(level=Level.INFO)
+        logs = logs_repo.get(log_filter, db_session)
+        
+        # Assert
+        assert len(logs) == 2  # Should get 2 INFO level logs
+        for log in logs:
+            assert log.level == Level.INFO.value
+
+    def test_get_logs_by_status(self, db_session):
+        """Test getting logs filtered by status"""
+        # Arrange
+        self._clean_database(db_session)
+        self._create_test_logs(db_session)
+        
+        # Act
+        log_filter = LogFilter(status=Status.SUCCESS)
+        logs = logs_repo.get(log_filter, db_session)
+        
+        # Assert
+        assert len(logs) == 3  # Should get 3 SUCCESS status logs
+        for log in logs:
+            assert log.status == Status.SUCCESS.value
+
+    def test_get_logs_by_facility(self, db_session):
+        """Test getting logs filtered by facility"""
+        # Arrange
+        self._clean_database(db_session)
+        self._create_test_logs(db_session)
+        
+        # Act
+        log_filter = LogFilter(facility="auth_service")
+        logs = logs_repo.get(log_filter, db_session)
+        
+        # Assert
+        assert len(logs) == 2  # Should get 2 logs from auth_service
+        for log in logs:
+            assert log.facility == "auth_service"
+
+    def test_get_logs_by_event_name(self, db_session):
+        """Test getting logs filtered by event name"""
+        # Arrange
+        self._clean_database(db_session)
+        self._create_test_logs(db_session)
+        
+        # Act
+        log_filter = LogFilter(event_name="user_login")
+        logs = logs_repo.get(log_filter, db_session)
+        
+        # Assert
+        assert len(logs) == 1  # Should get 1 log with user_login event
+        assert logs[0].event_name == "user_login"
+
+    def test_get_logs_multiple_filters(self, db_session):
+        """Test getting logs with multiple filters applied"""
+        # Arrange
+        self._clean_database(db_session)
+        self._create_test_logs(db_session)
+        
+        # Act
+        log_filter = LogFilter(
+            facility="auth_service",
+            level=Level.INFO,
+            status=Status.SUCCESS
+        )
+        logs = logs_repo.get(log_filter, db_session)
+        
+        # Assert
+        assert len(logs) == 1  # Should get 1 log matching all criteria
+        log = logs[0]
+        assert log.facility == "auth_service"
+        assert log.level == Level.INFO.value
+        assert log.status == Status.SUCCESS.value
+
+    def test_get_logs_pagination(self, db_session):
+        """Test getting logs with pagination"""
+        # Arrange
+        self._clean_database(db_session)
+        self._create_test_logs(db_session)
+        
+        # Act - First page
+        log_filter = LogFilter(page=1, limit=2)
+        logs_page1 = logs_repo.get(log_filter, db_session)
+        
+        # Act - Second page
+        log_filter = LogFilter(page=2, limit=2)
+        logs_page2 = logs_repo.get(log_filter, db_session)
+        
+        # Assert
+        assert len(logs_page1) == 2
+        assert len(logs_page2) == 2
+        assert len(logs_page1) + len(logs_page2) == 4  # Total logs across pages
+        
+        # Ensure no overlap between pages
+        page1_ids = {log.id for log in logs_page1}
+        page2_ids = {log.id for log in logs_page2}
+        assert page1_ids.isdisjoint(page2_ids)
+
+    def test_get_logs_empty_result(self, db_session):
+        """Test getting logs with filters that return no results"""
+        # Arrange
+        self._clean_database(db_session)
+        self._create_test_logs(db_session)
+        
+        # Act
+        log_filter = LogFilter(facility="non_existent_service")
+        logs = logs_repo.get(log_filter, db_session)
+        
+        # Assert
+        assert len(logs) == 0
+
+    def test_get_logs_date_range_no_results(self, db_session):
+        """Test getting logs with date range that has no logs"""
+        # Arrange
+        self._clean_database(db_session)
+        self._create_test_logs(db_session)
+        future_start = datetime.now() + timedelta(hours=1)
+        future_end = datetime.now() + timedelta(hours=2)
+        
+        # Act
+        log_filter = LogFilter(
+            start_date=future_start,
+            end_date=future_end
+        )
+        logs = logs_repo.get(log_filter, db_session)
+        
+        # Assert
+        assert len(logs) == 0
+
+    def test_get_logs_all_levels_filtered(self, db_session):
+        """Test getting logs for each level individually"""
+        # Arrange
+        self._clean_database(db_session)
+        self._create_test_logs(db_session)
+        levels = [Level.DEBUG, Level.INFO, Level.WARNING, Level.ERROR, Level.CRITICAL]
+        
+        for level in levels:
+            # Act
+            log_filter = LogFilter(level=level)
+            logs = logs_repo.get(log_filter, db_session)
+            
+            # Assert
+            for log in logs:
+                assert log.level == level.value
+
+    def test_get_logs_all_statuses_filtered(self, db_session):
+        """Test getting logs for each status individually"""
+        # Arrange
+        self._clean_database(db_session)
+        self._create_test_logs(db_session)
+        statuses = [Status.SUCCESS, Status.FAILURE]
+        
+        for status in statuses:
+            # Act
+            log_filter = LogFilter(status=status)
+            logs = logs_repo.get(log_filter, db_session)
+            
+            # Assert
+            for log in logs:
+                assert log.status == status.value
+
+    def test_get_logs_complex_filter_combination(self, db_session):
+        """Test getting logs with complex filter combination"""
+        # Arrange
+        self._clean_database(db_session)
+        self._create_test_logs(db_session)
+        start_date = datetime.now() - timedelta(hours=4)
+        end_date = datetime.now()
+        
+        # Act
+        log_filter = LogFilter(
+            start_date=start_date,
+            end_date=end_date,
+            level=Level.ERROR,
+            status=Status.FAILURE,
+            facility="auth_service",
+            page=1,
+            limit=10
+        )
+        logs = logs_repo.get(log_filter, db_session)
+        
+        # Assert
+        assert len(logs) == 1  # Should get 1 log matching all criteria
+        log = logs[0]
+        assert log.timestamp >= start_date
+        assert log.timestamp <= end_date
+        assert log.level == Level.ERROR.value
+        assert log.status == Status.FAILURE.value
+        assert log.facility == "auth_service"
