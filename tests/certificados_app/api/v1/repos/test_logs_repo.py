@@ -269,10 +269,10 @@ class TestGetLogsRepo:
         
         # Act
         log_filter = LogFilter()
-        logs = logs_repo.get(log_filter, db_session)
+        logs, total_items = logs_repo.get(log_filter, db_session)
         
         # Assert
-        assert len(logs) == 5
+        assert total_items == 5
         assert all(log.id is not None for log in logs)
 
     def test_get_logs_by_date_range(self, db_session):
@@ -288,10 +288,10 @@ class TestGetLogsRepo:
             start_date=start_date,
             end_date=end_date
         )
-        logs = logs_repo.get(log_filter, db_session)
+        logs, total_items = logs_repo.get(log_filter, db_session)
         
         # Assert
-        assert len(logs) == 2  # Should get 2 logs in this range (2 hours ago and 1 hour ago)
+        assert total_items == 2  # Should get 2 logs in this range (2 hours ago and 1 hour ago)
         for log in logs:
             assert log.timestamp >= start_date
             assert log.timestamp <= end_date
@@ -309,10 +309,10 @@ class TestGetLogsRepo:
         
         # Act
         log_filter = LogFilter(level=Level.INFO)
-        logs = logs_repo.get(log_filter, db_session)
+        logs, total_items = logs_repo.get(log_filter, db_session)
         
         # Assert
-        assert len(logs) == 2  # Should get 2 INFO level logs
+        assert total_items == 2  # Should get 2 INFO level logs
         for log in logs:
             assert log.level == Level.INFO.value
 
@@ -324,10 +324,10 @@ class TestGetLogsRepo:
         
         # Act
         log_filter = LogFilter(status=Status.SUCCESS)
-        logs = logs_repo.get(log_filter, db_session)
+        logs, total_items = logs_repo.get(log_filter, db_session)
         
         # Assert
-        assert len(logs) == 3  # Should get 3 SUCCESS status logs
+        assert total_items == 3  # Should get 3 SUCCESS status logs
         for log in logs:
             assert log.status == Status.SUCCESS.value
 
@@ -339,10 +339,10 @@ class TestGetLogsRepo:
         
         # Act
         log_filter = LogFilter(facility="auth_service")
-        logs = logs_repo.get(log_filter, db_session)
+        logs, total_items = logs_repo.get(log_filter, db_session)
         
         # Assert
-        assert len(logs) == 2  # Should get 2 logs from auth_service
+        assert total_items == 2  # Should get 2 logs from auth_service
         for log in logs:
             assert log.facility == "auth_service"
 
@@ -354,10 +354,10 @@ class TestGetLogsRepo:
         
         # Act
         log_filter = LogFilter(event_name="user_login")
-        logs = logs_repo.get(log_filter, db_session)
+        logs, total_items = logs_repo.get(log_filter, db_session)
         
         # Assert
-        assert len(logs) == 1  # Should get 1 log with user_login event
+        assert total_items == 1  # Should get 1 log with user_login event
         assert logs[0].event_name == "user_login"
 
     def test_get_logs_multiple_filters(self, db_session):
@@ -372,10 +372,10 @@ class TestGetLogsRepo:
             level=Level.INFO,
             status=Status.SUCCESS
         )
-        logs = logs_repo.get(log_filter, db_session)
+        logs, total_items = logs_repo.get(log_filter, db_session)
         
         # Assert
-        assert len(logs) == 1  # Should get 1 log matching all criteria
+        assert total_items == 1  # Should get 1 log matching all criteria
         log = logs[0]
         assert log.facility == "auth_service"
         assert log.level == Level.INFO.value
@@ -389,16 +389,16 @@ class TestGetLogsRepo:
         
         # Act - First page
         log_filter = LogFilter(page=1, limit=2)
-        logs_page1 = logs_repo.get(log_filter, db_session)
+        logs_page1, total_items1 = logs_repo.get(log_filter, db_session)
         
         # Act - Second page
         log_filter = LogFilter(page=2, limit=2)
-        logs_page2 = logs_repo.get(log_filter, db_session)
+        logs_page2, total_items2 = logs_repo.get(log_filter, db_session)
         
         # Assert
-        assert len(logs_page1) == 2
-        assert len(logs_page2) == 2
-        assert len(logs_page1) + len(logs_page2) == 4  # Total logs across pages
+        assert total_items1 == 2
+        assert total_items2 == 2
+        
         
         # Ensure no overlap between pages
         page1_ids = {log.id for log in logs_page1}
@@ -413,10 +413,10 @@ class TestGetLogsRepo:
         
         # Act
         log_filter = LogFilter(facility="non_existent_service")
-        logs = logs_repo.get(log_filter, db_session)
+        logs, total_items = logs_repo.get(log_filter, db_session)
         
         # Assert
-        assert len(logs) == 0
+        assert total_items == 0
 
     def test_get_logs_date_range_no_results(self, db_session):
         """Test getting logs with date range that has no logs"""
@@ -431,10 +431,10 @@ class TestGetLogsRepo:
             start_date=future_start,
             end_date=future_end
         )
-        logs = logs_repo.get(log_filter, db_session)
+        logs, total_items = logs_repo.get(log_filter, db_session)
         
         # Assert
-        assert len(logs) == 0
+        assert total_items == 0
 
     def test_get_logs_all_levels_filtered(self, db_session):
         """Test getting logs for each level individually"""
@@ -446,7 +446,7 @@ class TestGetLogsRepo:
         for level in levels:
             # Act
             log_filter = LogFilter(level=level)
-            logs = logs_repo.get(log_filter, db_session)
+            logs, _ = logs_repo.get(log_filter, db_session)
             
             # Assert
             for log in logs:
@@ -462,7 +462,7 @@ class TestGetLogsRepo:
         for status in statuses:
             # Act
             log_filter = LogFilter(status=status)
-            logs = logs_repo.get(log_filter, db_session)
+            logs, _ = logs_repo.get(log_filter, db_session)
             
             # Assert
             for log in logs:
@@ -486,10 +486,10 @@ class TestGetLogsRepo:
             page=1,
             limit=10
         )
-        logs = logs_repo.get(log_filter, db_session)
+        logs, total_items = logs_repo.get(log_filter, db_session)
         
         # Assert
-        assert len(logs) == 1  # Should get 1 log matching all criteria
+        assert total_items == 1  # Should get 1 log matching all criteria
         log = logs[0]
         assert log.timestamp >= start_date
         assert log.timestamp <= end_date
