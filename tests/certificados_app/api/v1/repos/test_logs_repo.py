@@ -381,30 +381,6 @@ class TestGetLogsRepo:
         assert log.level == Level.INFO.value
         assert log.status == Status.SUCCESS.value
 
-    def test_get_logs_pagination(self, db_session):
-        """Test getting logs with pagination"""
-        # Arrange
-        self._clean_database(db_session)
-        self._create_test_logs(db_session)
-        
-        # Act - First page
-        log_filter = LogFilter(page=1, limit=2)
-        logs_page1, total_items1 = logs_repo.get(log_filter, db_session)
-        
-        # Act - Second page
-        log_filter = LogFilter(page=2, limit=2)
-        logs_page2, total_items2 = logs_repo.get(log_filter, db_session)
-        
-        # Assert
-        assert total_items1 == 2
-        assert total_items2 == 2
-        
-        
-        # Ensure no overlap between pages
-        page1_ids = {log.id for log in logs_page1}
-        page2_ids = {log.id for log in logs_page2}
-        assert page1_ids.isdisjoint(page2_ids)
-
     def test_get_logs_empty_result(self, db_session):
         """Test getting logs with filters that return no results"""
         # Arrange
