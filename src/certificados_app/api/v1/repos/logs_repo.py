@@ -20,6 +20,7 @@ def create(
     )
     session.add(db_log)
     session.flush()
+    session.commit()
     return db_log
 
 def get(
