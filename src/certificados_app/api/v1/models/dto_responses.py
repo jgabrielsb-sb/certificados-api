@@ -7,7 +7,8 @@ from typing import (
     List, 
     TypeVar, 
     Generic,
-    Optional
+    Optional,
+    Any
 )
 
 
@@ -39,9 +40,9 @@ class PaginatedResponse(BaseModel, Generic[T]):
     data: List[T]
     meta: PageMeta
 
-class ErrorResponse(BaseModel):
-    status_code: int 
-    error: str
+class Error404Response(BaseModel):
+    status_code: int = 404 
+    error: str = "Not Found"
     message: str 
     path: Optional[str]
     timestamp: Optional[str] 
@@ -54,6 +55,30 @@ class ErrorResponse(BaseModel):
                 "message": "Log with id 42 not found",
                 "path": "/api/v1/logs/42",
                 "timestamp": "2025-10-28T16:02:00Z"
+            }
+        }
+    }
+
+class Error422Response(BaseModel):
+    status_code: int = 422
+    error: str = "Unprocessable Entity"
+    message: str 
+    path: Optional[str]
+    timestamp: Optional[str] 
+    details: Optional[str]
+
+    model_config = {
+        "json_schema_extra": {
+            "example": {
+                "status_code": 422,
+                "error": "Unprocessable Entity",
+                "message": "Invalid request payload",
+                "path": "/api/v1/logs",
+                "timestamp": "2025-10-28T16:02:00Z",
+                "data": {
+                    "field": "value",
+                    "field2": "value2"
+                }
             }
         }
     }
