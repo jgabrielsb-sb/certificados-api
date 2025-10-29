@@ -78,6 +78,14 @@ def get_by_id(
     log_id: int,
     session: Session
 ) -> dto_logs.LogResponse:
+    """
+    Get a log by id
+    Arguments:
+        log_id: The id of the log to get
+        session: The database session
+    Returns:
+        The log if found, None otherwise
+    """
     return session.query(
         LogSchema
     ).filter(LogSchema.id == log_id).first()
