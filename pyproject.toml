@@ -15,11 +15,16 @@ dependencies = [
   "sqlacodegen>=3.1.1",
   "fastapi>=0.115.0",
   "uvicorn[standard]>=0.30.0",
+  "pytest-html>=4.1.1",
 ]
 
-[optional-dependencies]
-dev = []
-
-[tool.setuptools.packages.find]
-where = ["src"]         # look only under src/
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+addopts = [
+    "--strict-markers",
+    "--strict-config",
+    "--verbose",
+    "--html=report.html",
+]
 
