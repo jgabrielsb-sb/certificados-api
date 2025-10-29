@@ -29,7 +29,7 @@ def get_logs(
     session: Session
 ) -> dto_responses.PaginatedResponse[dto_logs.LogResponse]:
     logs_db, total_items = logs_repo.get(log_filter, session)
-    logs_response = [dto_logs.LogResponse(**log.__dict__).model_dump_json() for log in logs_db]
+    logs_response = [dto_logs.LogResponse(**log.__dict__) for log in logs_db]
     
     total_pages = max(1, (total_items + log_filter.limit - 1) // log_filter.limit)
     meta = dto_responses.PageMeta(
@@ -52,7 +52,7 @@ def get_log_by_id(
     if not log_db:
         raise NotFoundException(
             resource="id",
-            identifier=log_id
+            identifier=str(log_id)
         )
 
     log_response = dto_logs.LogResponse(**log_db.__dict__)
