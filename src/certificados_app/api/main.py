@@ -1,8 +1,19 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from datetime import datetime
+
+import json
+
 from certificados_app.core.config import settings
 from certificados_app.api.v1 import v1_router
+
+from fastapi import Request
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
+
+from certificados_app.api.v1.models import dto_responses
+from certificados_app.api.v1.services.exceptions import *
 
 
 def create_app() -> FastAPI:
@@ -14,6 +25,29 @@ def create_app() -> FastAPI:
         openapi_url=f"{settings.API_PREFIX}/openapi.json",
     )
     
+
+    @app.exception_handler(RequestValidationError)
+    async def validation_exception_handler(request: Request, exc: RequestValidationError):
+        return JSONResponse(
+            status_code=422,
+            content=dto_responses.Error422Response(
+                message="Invalid request body or parameters",
+                path=request.url.path,
+                timestamp=datetime.now().isoformat(),
+                details=json.dumps(exc.errors()),
+            ).model_dump(mode="json"),
+        )
+
+    @app.exception_handler(NotFoundException)
+    async def not_found_exception_handler(request: Request, exc: NotFoundException):
+        return JSONResponse(
+            status_code=404,
+            content=dto_responses.Error404Response(
+                message=str(exc),
+                path=str(request.url),
+                timestamp=datetime.now().isoformat(),
+            ).model_dump(mode='json')
+        )
     # Configure OpenAPI tags for documentation organization
     # Tags use "version/resource" format to create hierarchical sections
     app.openapi_tags = [
@@ -38,5 +72,4 @@ def create_app() -> FastAPI:
 
     # Include versioned routers
     app.include_router(v1_router)
-
     return app
