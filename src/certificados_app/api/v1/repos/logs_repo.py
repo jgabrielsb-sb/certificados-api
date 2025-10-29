@@ -1,4 +1,4 @@
-from typing import List
+from typing import List, Tuple
 from datetime import datetime
 
 from certificados_app.api.v1.models import dto_logs
@@ -14,26 +14,26 @@ def create(
     Create a new log
     Arguments:
         log: The log to create
+        session: The database session
     """
     db_log = LogSchema(
         **log.model_dump()
     )
     session.add(db_log)
     session.flush()
-    session.commit()
     return db_log
 
 def get(
     log_filter: dto_logs.LogFilter,
     session: Session
-) -> List[dto_logs.LogResponse]:
+) -> Tuple[List[dto_logs.LogResponse], int]:
     """
     Get all logs based on the filter
     Arguments:
         log_filter: The filter to apply to the logs
         session: Database session
     Returns:
-        A list of logs
+        A list of logs and the total number of items
     """
     query = session.query(LogSchema)
 
@@ -70,5 +70,14 @@ def get(
     # Apply pagination
     offset = (log_filter.page - 1) * log_filter.limit
     query = query.offset(offset).limit(log_filter.limit)
+    total_items = query.count()
 
-    return query.all()
+    return query.all(), total_items
+
+def get_by_id(
+    log_id: int,
+    session: Session
+) -> dto_logs.LogResponse:
+    return session.query(
+        LogSchema
+    ).filter(LogSchema.id == log_id).first()
