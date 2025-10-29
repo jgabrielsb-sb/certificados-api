@@ -68,10 +68,9 @@ def get(
         )
 
     # Apply pagination
+    total_items = query.count()
     offset = (log_filter.page - 1) * log_filter.limit
     query = query.offset(offset).limit(log_filter.limit)
-    total_items = query.count()
-
     return query.all(), total_items
 
 def get_by_id(
