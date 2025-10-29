@@ -7,9 +7,12 @@ from sqlalchemy import (
     String,
     JSON,
     Any,
+    ForeignKey,
+    Date,
 )
+from sqlalchemy.orm import relationship
 
-from datetime import datetime
+from datetime import datetime, date
 
 Base = declarative_base()
 
@@ -42,3 +45,40 @@ class LogSchema(BaseSchema):
     status = Column[str](String, nullable=True) # the status of the log
     details = Column[dict[str, Any]](JSON, nullable=True) # the details of the log
     result = Column[Any](JSON, nullable=True) # the result of the log
+
+class DocumentTypeSchema(BaseSchema):
+    """
+    The Document Type Schema for all the document types.
+    It defines some columns that are common to all the document types.
+    """
+    __tablename__ = "document_types"
+
+    name = Column[str](String, nullable=False, unique=True) # the name of the document type
+
+    documents = relationship("DocumentSchema", back_populates="type")
+
+class SupplierSchema(BaseSchema):
+    """
+    The Supplier Schema for all the suppliers.
+    It defines some columns that are common to all the suppliers.
+    """
+    __tablename__ = "suppliers"
+
+    cnpj = Column[str](String, nullable=False, unique=True) # the cnpj of the supplier
+
+    documents = relationship("DocumentSchema", back_populates="supplier")
+
+class DocumentSchema(BaseSchema):
+    """
+    The Document Schema for all the documents.
+    It defines some columns that are common to all the documents.
+    """
+    __tablename__ = "documents"
+
+    type_id = Column[int](Integer, ForeignKey("document_types.id"), nullable=False) # the id of the document type
+    supplier_id = Column[int](Integer, ForeignKey("suppliers.id"), nullable=False) # the id of the supplier
+    identifier = Column[str](String, nullable=False) # the identifier of the document
+    expiration_date = Column[date](Date, nullable=False) # the expiration date of the document
+
+    supplier = relationship("SupplierSchema", back_populates="documents")
+    type = relationship("DocumentTypeSchema", back_populates="documents")
