@@ -7,6 +7,7 @@ from certificados_app.api.v1.models import (
     dto_responses,
 )
 from certificados_app.core.enum import Level, Status
+from certificados_app.api.v1.services.exceptions import NotFoundException
 
 
 
@@ -310,3 +311,97 @@ class TestGetLogsService:
         assert response.meta.has_next == False
         assert response.meta.has_previous == False
         assert len(response.data) == 2
+
+class TestGetLogByIdService:
+
+    def _clean_database(self, db_session):
+        """Helper method to clean the database before each test"""
+        from certificados_app.db.schemas import LogSchema
+        db_session.query(LogSchema).delete()
+        db_session.flush()
+
+    def _create_test_logs(self, db_session):
+        """Helper method to create test logs with different properties"""
+        test_logs = [
+            dto_logs.LogCreate(
+                timestamp=datetime.now() - timedelta(hours=3),
+                facility="auth_service",
+                event_name="user_login",
+                level=Level.INFO,
+                message="User logged in successfully",
+                status=Status.SUCCESS,
+                details={"user_id": 123, "ip": "192.168.1.1"}
+            ),
+            dto_logs.LogCreate(
+                timestamp=datetime.now() - timedelta(hours=2),
+                facility="payment_service",
+                event_name="payment_processed",
+                level=Level.INFO,
+                message="Payment processed successfully",
+                status=Status.SUCCESS,
+                details={"amount": 100.0, "currency": "USD"}
+            ),
+            dto_logs.LogCreate(
+                timestamp=datetime.now() - timedelta(hours=1),
+                facility="auth_service",
+                event_name="login_failed",
+                level=Level.ERROR,
+                message="Invalid credentials provided",
+                status=Status.FAILURE,
+                details={"attempts": 3, "ip": "192.168.1.2"}
+            ),
+            dto_logs.LogCreate(
+                timestamp=datetime.now() - timedelta(minutes=30),
+                facility="notification_service",
+                event_name="email_sent",
+                level=Level.DEBUG,
+                message="Email notification sent",
+                status=Status.SUCCESS,
+                details={"recipient": "user@example.com"}
+            ),
+            dto_logs.LogCreate(
+                timestamp=datetime.now() - timedelta(minutes=15),
+                facility="database_service",
+                event_name="connection_lost",
+                level=Level.CRITICAL,
+                message="Database connection lost",
+                status=Status.FAILURE,
+                details={"retry_count": 5}
+            )
+        ]
+        
+        created_logs = []
+        for log_data in test_logs:
+            result = logs_service.create_log(log_data, db_session)
+            created_logs.append(result)
+        
+        return created_logs
+    
+    def test_get_log_by_id_success(self, db_session):
+        ## Arrange
+        self._clean_database(db_session)
+        self._create_test_logs(db_session)
+
+        response = logs_service.get_log_by_id(1, db_session)
+
+        assert response.id == 1
+        assert response.facility == "auth_service"
+        assert response.event_name == "user_login"
+        assert response.level == Level.INFO.value
+        assert response.message == "User logged in successfully"
+        assert response.status == Status.SUCCESS.value
+        assert response.details == {"user_id": 123, "ip": "192.168.1.1"}
+        assert response.result == None
+
+    def test_get_log_by_id_not_found(self, db_session):
+        ## Arrange
+        self._clean_database(db_session)
+
+        # Act
+        with pytest.raises(NotFoundException) as e:
+            logs_service.get_log_by_id(100, db_session)
+
+        assert e.value.resource == "id"
+        assert e.value.identifier == "100"
+        assert str(e.value) == "id not found: 100"
+
