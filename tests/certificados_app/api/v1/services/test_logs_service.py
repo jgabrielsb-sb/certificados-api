@@ -10,45 +10,9 @@ from certificados_app.core.enum import Level, Status
 from certificados_app.api.v1.services.exceptions import NotFoundException
 
 
-
-class TestCreateLogService:
-    """
-    Test the create log service.
-    The service should return a dto_logs.LogResponse object with the correct fields.
-    """
-    def test_if_returns_correct_response(self, db_session):
-        log_create = dto_logs.LogCreate(
-            timestamp=datetime.now(),
-            facility="test_facility",
-            event_name="test_event",
-            level=Level.INFO,
-            message="Test log message",
-            status=Status.SUCCESS,
-            details={"key": "value"},
-            result={"success": True}
-        )
-
-        response = logs_service.create_log(
-            log_create,
-            db_session
-        )
-
-        assert isinstance(response, dto_logs.LogResponse)
-        assert response.id == 1
-        assert response.timestamp == log_create.timestamp
-        assert response.facility == log_create.facility
-        assert response.event_name == log_create.event_name
-        assert response.level == log_create.level
-        assert response.message == log_create.message
-        assert response.status == log_create.status
-        assert response.details == log_create.details
-        assert response.result == log_create.result
-
-class TestGetLogsService:
-    """
-    Test the get logs service.
-    The service should return a paginated response with the correct fields.
-    """
+class BaseLogsServiceTest:
+    """Base class for log service tests with shared helper methods"""
+    
     def _clean_database(self, db_session):
         """Helper method to clean the database before each test"""
         from certificados_app.db.schemas import LogSchema
@@ -112,6 +76,45 @@ class TestGetLogsService:
         
         return created_logs
 
+
+class TestCreateLogService:
+    """
+    Test the create log service.
+    The service should return a dto_logs.LogResponse object with the correct fields.
+    """
+    def test_if_returns_correct_response(self, db_session):
+        log_create = dto_logs.LogCreate(
+            timestamp=datetime.now(),
+            facility="test_facility",
+            event_name="test_event",
+            level=Level.INFO,
+            message="Test log message",
+            status=Status.SUCCESS,
+            details={"key": "value"},
+            result={"success": True}
+        )
+
+        response = logs_service.create_log(
+            log_create,
+            db_session
+        )
+
+        assert isinstance(response, dto_logs.LogResponse)
+        assert response.id == 1
+        assert response.timestamp == log_create.timestamp
+        assert response.facility == log_create.facility
+        assert response.event_name == log_create.event_name
+        assert response.level == log_create.level
+        assert response.message == log_create.message
+        assert response.status == log_create.status
+        assert response.details == log_create.details
+        assert response.result == log_create.result
+
+class TestGetLogsService(BaseLogsServiceTest):
+    """
+    Test the get logs service.
+    The service should return a paginated response with the correct fields.
+    """
     def test_get_all_logs_no_filter(self, db_session):
         """Test getting all logs without any filter"""
         # Arrange
@@ -312,70 +315,7 @@ class TestGetLogsService:
         assert response.meta.has_previous == False
         assert len(response.data) == 2
 
-class TestGetLogByIdService:
-
-    def _clean_database(self, db_session):
-        """Helper method to clean the database before each test"""
-        from certificados_app.db.schemas import LogSchema
-        db_session.query(LogSchema).delete()
-        db_session.flush()
-
-    def _create_test_logs(self, db_session):
-        """Helper method to create test logs with different properties"""
-        test_logs = [
-            dto_logs.LogCreate(
-                timestamp=datetime.now() - timedelta(hours=3),
-                facility="auth_service",
-                event_name="user_login",
-                level=Level.INFO,
-                message="User logged in successfully",
-                status=Status.SUCCESS,
-                details={"user_id": 123, "ip": "192.168.1.1"}
-            ),
-            dto_logs.LogCreate(
-                timestamp=datetime.now() - timedelta(hours=2),
-                facility="payment_service",
-                event_name="payment_processed",
-                level=Level.INFO,
-                message="Payment processed successfully",
-                status=Status.SUCCESS,
-                details={"amount": 100.0, "currency": "USD"}
-            ),
-            dto_logs.LogCreate(
-                timestamp=datetime.now() - timedelta(hours=1),
-                facility="auth_service",
-                event_name="login_failed",
-                level=Level.ERROR,
-                message="Invalid credentials provided",
-                status=Status.FAILURE,
-                details={"attempts": 3, "ip": "192.168.1.2"}
-            ),
-            dto_logs.LogCreate(
-                timestamp=datetime.now() - timedelta(minutes=30),
-                facility="notification_service",
-                event_name="email_sent",
-                level=Level.DEBUG,
-                message="Email notification sent",
-                status=Status.SUCCESS,
-                details={"recipient": "user@example.com"}
-            ),
-            dto_logs.LogCreate(
-                timestamp=datetime.now() - timedelta(minutes=15),
-                facility="database_service",
-                event_name="connection_lost",
-                level=Level.CRITICAL,
-                message="Database connection lost",
-                status=Status.FAILURE,
-                details={"retry_count": 5}
-            )
-        ]
-        
-        created_logs = []
-        for log_data in test_logs:
-            result = logs_service.create_log(log_data, db_session)
-            created_logs.append(result)
-        
-        return created_logs
+class TestGetLogByIdService(BaseLogsServiceTest):
     
     def test_get_log_by_id_success(self, db_session):
         ## Arrange
