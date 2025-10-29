@@ -472,3 +472,54 @@ class TestGetLogsRepo:
         assert log.level == Level.ERROR.value
         assert log.status == Status.FAILURE.value
         assert log.facility == "auth_service"
+
+class TestGetLogByIdRepo:
+
+    def _clean_database(self, db_session):
+        """Helper method to clean the database before each test"""
+        from certificados_app.db.schemas import LogSchema
+        db_session.query(LogSchema).delete()
+        db_session.flush()
+
+    def test_get_log_by_id_success(self, db_session):
+        """Test getting a log by id"""
+        # Arrange
+        self._clean_database(db_session)
+        log_create = LogCreate(
+            timestamp=datetime.now(),
+            facility="auth_service",
+            event_name="user_login",
+            level=Level.INFO,
+            message="User logged in successfully",
+            status=Status.SUCCESS,
+            details={"user_id": 123, "ip": "192.168.1.1"},
+            result={"success": True}
+        )
+
+        result = logs_repo.create(log_create, db_session)
+        log_id = result.id
+        
+        # Act
+        log = logs_repo.get_by_id(log_id, db_session)
+        
+        # Assert
+        assert log is not None
+        assert log.id == log_id
+        assert log.facility == "auth_service"
+        assert log.event_name == "user_login"
+        assert log.level == Level.INFO.value
+        assert log.status == Status.SUCCESS.value
+        assert log.details == {"user_id": 123, "ip": "192.168.1.1"}
+        assert log.result == {"success": True}
+
+    def test_get_log_by_id_not_found(self, db_session):
+        """Test getting a log by id that does not exist"""
+        # Arrange
+        self._clean_database(db_session)
+        log_id = 1
+        
+        # Act
+        log = logs_repo.get_by_id(log_id, db_session)
+        
+        # Assert
+        assert log is None
