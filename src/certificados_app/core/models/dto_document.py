@@ -5,7 +5,7 @@ from .dto_supplier import Supplier
 
 from datetime import date
 
-class DocumentType:
+class DocumentType(BaseModel):
     name: str
 
 class Document(BaseModel):
