@@ -52,7 +52,8 @@ def get_log_by_id(
     if not log_db:
         raise NotFoundException(
             resource="id",
-            identifier=str(log_id)
+            identifier=str(log_id),
+            object="log"
         )
 
     log_response = dto_logs.LogResponse(**log_db.__dict__)

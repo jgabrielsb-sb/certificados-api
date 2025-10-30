@@ -56,7 +56,8 @@ def get_document_type_by_id(
     if not document_type_db:
         raise NotFoundException(
             resource="id",
-            identifier=str(document_type_id)
+            identifier=str(document_type_id),
+            object="document_type"
         )
 
     document_type_response = dto_document_type.DocumentTypeResponse(**document_type_db.__dict__)

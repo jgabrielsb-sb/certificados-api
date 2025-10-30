@@ -56,7 +56,8 @@ def get_supplier_by_id(
     if not supplier_db:
         raise NotFoundException(
             resource="id",
-            identifier=str(supplier_id)
+            identifier=str(supplier_id),
+            object="supplier",
         )
 
     supplier_response = dto_supplier.SupplierResponse(**supplier_db.__dict__)
