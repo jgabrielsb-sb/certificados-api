@@ -19,7 +19,7 @@ def _create_supplier(session, cnpj: str):
 
 def _create_document_type(session, name: str):
     from certificados_app.api.v1.models.dto_document_type import DocumentTypeCreate
-    return document_type_repo.document_type_create(DocumentTypeCreate(name=name), session)
+    return document_type_repo.create(DocumentTypeCreate(name=name), session)
 
 
 class TestCreateDocumentRepo:
