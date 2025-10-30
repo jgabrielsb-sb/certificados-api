@@ -1,6 +1,7 @@
 from fastapi import APIRouter, Depends
 
 from typing import (
+    Annotated,
     Generator,
     Any,
 )
@@ -41,6 +42,27 @@ async def create_log(
 ):
     return supplier_service.create_supplier(
         supplier_create=supplier_create,
+        session=session
+    )
+
+@router.get(
+    "/",
+    response_model=dto_responses.PaginatedResponse[dto_supplier.SupplierCreate],
+    status_code=200,
+    responses={
+        422: {"description": "Unprocessable Entity", "model": dto_responses.Error422Response},
+    },
+)
+async def get_suppliers(
+    supplier_filter: Annotated[dto_supplier.SupplierFilter, Depends()],
+    session: Annotated[Session, Depends(get_db)]
+) -> dto_responses.PaginatedResponse[dto_supplier.SupplierResponse]:
+    """
+    Get Suppliers with  optional filtering
+    All parameters should be passed as query parameters in the URL
+    """
+    return supplier_service.get_suppliers(
+        supplier_filter=supplier_filter,
         session=session
     )
 
