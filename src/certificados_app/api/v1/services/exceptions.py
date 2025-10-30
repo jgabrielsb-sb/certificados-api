@@ -17,7 +17,6 @@ class NotFoundException(ServiceException):
         object: str = None,
     ): 
         if object:
-            print("NJIJFK")
             msg = f"object {object} of {resource} not found: {identifier}"
         else:
             msg = f"{resource} not found: {identifier}"
