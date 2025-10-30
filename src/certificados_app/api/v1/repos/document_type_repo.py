@@ -1,0 +1,40 @@
+from certificados_app.api.v1.models import dto_document_type
+from certificados_app.db.schemas import DocumentTypeSchema
+
+from sqlalchemy.orm import Session
+
+from typing import Tuple, List
+
+def document_type_create(
+    document_type_create: dto_document_type.DocumentTypeCreate,
+    session: Session
+) -> dto_document_type.DocumentTypeResponse:
+    db_document_type = DocumentTypeSchema(
+        **document_type_create.model_dump()
+    )
+    session.add(db_document_type)
+    session.flush()
+    return db_document_type
+
+def get(
+    document_type_filter: dto_document_type.DocumentTypeFilter,
+    session: Session,
+) -> Tuple[List[DocumentTypeSchema], int]:
+    
+    query = session.query(DocumentTypeSchema)
+
+    if document_type_filter.name:
+        print("entrou")
+        query = query.filter(
+            DocumentTypeSchema.name.ilike(
+                f"%{document_type_filter.name}%"
+            )
+        )
+
+    total_items = query.count()
+    offset = (document_type_filter.page - 1) * document_type_filter.limit
+    query = query.offset(offset).limit(document_type_filter.limit)
+    return query.all(), total_items
+
+
+
