@@ -1,12 +1,11 @@
 from enum import Enum
 
-from pydantic import BaseModel
-from .dto_supplier import Supplier
-
 from datetime import date
 
-class DocumentType(BaseModel):
-    name: str
+from pydantic import BaseModel
+
+from .dto_supplier import Supplier
+from .dto_document_type import DocumentType
 
 class Document(BaseModel):
     """
