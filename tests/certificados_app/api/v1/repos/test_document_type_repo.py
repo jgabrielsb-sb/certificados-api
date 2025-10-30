@@ -16,7 +16,7 @@ class TestCreateDocumentTypeRepo:
         doc_type_data = DocumentTypeCreate(name="Certificado Caixa")
         
         # Act
-        result = document_type_repo.document_type_create(doc_type_data, db_session)
+        result = document_type_repo.create(doc_type_data, db_session)
         
         # Assert
         assert result is not None
@@ -35,7 +35,7 @@ class TestCreateDocumentTypeRepo:
         doc_type_data = DocumentTypeCreate(name="Alvará Funcionamento")
         
         # Act
-        result = document_type_repo.document_type_create(doc_type_data, db_session)
+        result = document_type_repo.create(doc_type_data, db_session)
         db_session.flush()
         
         # Assert - Query the database directly
@@ -53,7 +53,7 @@ class TestCreateDocumentTypeRepo:
         doc_type_data = DocumentTypeCreate(name="Certidão Negativa")
         
         # Act
-        result = document_type_repo.document_type_create(doc_type_data, db_session)
+        result = document_type_repo.create(doc_type_data, db_session)
         
         # Assert
         from certificados_app.db.schemas import DocumentTypeSchema
@@ -69,7 +69,7 @@ class TestCreateDocumentTypeRepo:
         doc_type_data = DocumentTypeCreate(name="Certificado Digital")
         
         # Act - Create first document type
-        document_type_repo.document_type_create(doc_type_data, db_session)
+        document_type_repo.create(doc_type_data, db_session)
         db_session.flush()
         
         # Act - Try to create duplicate name
@@ -77,7 +77,7 @@ class TestCreateDocumentTypeRepo:
         
         # Assert - Should raise IntegrityError
         with pytest.raises(IntegrityError):
-            document_type_repo.document_type_create(duplicate, db_session)
+            document_type_repo.create(duplicate, db_session)
             db_session.flush()
 
 
@@ -100,7 +100,7 @@ class TestGetDocumentTypesRepo:
         ]
         created = []
         for n in names:
-            result = document_type_repo.document_type_create(DocumentTypeCreate(name=n), db_session)
+            result = document_type_repo.create(DocumentTypeCreate(name=n), db_session)
             created.append(result)
         return created
 

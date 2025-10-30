@@ -5,7 +5,7 @@ from sqlalchemy.orm import Session
 
 from typing import Tuple, List
 
-def document_type_create(
+def create(
     document_type_create: dto_document_type.DocumentTypeCreate,
     session: Session
 ) -> dto_document_type.DocumentTypeResponse:
