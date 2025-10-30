@@ -123,7 +123,8 @@ class TestGetLogsByIDController:
         
         assert response.json()["status_code"] == 404
         assert response.json()["error"] == "Not Found"
-        assert response.json()["message"] == "id not found: 10000"
+        assert "log" in response.json()["message"]
+        assert "id not found: 10000" in response.json()["message"]
         assert "/api/v1/logs/10000" in response.json()["path"]
 
 class TestGetLogsController:

@@ -100,7 +100,8 @@ class TestGetDocumentTypeByIdService:
 
         assert e.value.resource == "id"
         assert e.value.identifier == "999999"
-        assert str(e.value) == "id not found: 999999"
+        assert "id not found: 999999" in str(e.value) 
+        assert "document_type" in str(e.value)
 
     def test_if_found_returns_correct_response(self, db_session):
         _clean_database(db_session)

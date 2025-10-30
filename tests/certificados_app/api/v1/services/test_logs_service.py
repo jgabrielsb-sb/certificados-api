@@ -343,5 +343,6 @@ class TestGetLogByIdService(BaseLogsServiceTest):
 
         assert e.value.resource == "id"
         assert e.value.identifier == "100"
-        assert str(e.value) == "id not found: 100"
+        assert  "id not found: 100" in str(e.value)
+        assert "log" in str(e.value)
 
