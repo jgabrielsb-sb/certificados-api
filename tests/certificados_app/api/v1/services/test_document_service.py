@@ -1,0 +1,187 @@
+import pytest
+from datetime import date, timedelta
+
+from certificados_app.api.v1.models import (
+    dto_document,
+    dto_document_type,
+    dto_supplier,
+    dto_responses,
+)
+from certificados_app.api.v1.services import (
+    supplier_service,
+    document_type_service,
+)
+from certificados_app.api.v1.services import document_service
+from certificados_app.api.v1.services.exceptions import NotFoundException
+
+
+def _clean_database(db_session):
+    from certificados_app.db.schemas import DocumentSchema, SupplierSchema, DocumentTypeSchema
+    db_session.query(DocumentSchema).delete()
+    db_session.query(SupplierSchema).delete()
+    db_session.query(DocumentTypeSchema).delete()
+    db_session.flush()
+
+
+def _create_supplier(db_session, cnpj: str):
+    return supplier_service.create_supplier(dto_supplier.SupplierCreate(cnpj=cnpj), db_session)
+
+
+def _create_document_type(db_session, name: str):
+    # Note: service uses create_supplier naming for document type creation
+    return document_type_service.create_supplier(dto_document_type.DocumentTypeCreate(name=name), db_session)
+
+
+def _seed_documents(db_session):
+    s1 = _create_supplier(db_session, "11111111000111")
+    s2 = _create_supplier(db_session, "22222222000122")
+    t1 = _create_document_type(db_session, "Certidão Negativa")
+    t2 = _create_document_type(db_session, "Alvará")
+
+    docs = [
+        dto_document.DocumentCreate(
+            supplier_id=s1.id,
+            document_type_id=t1.id,
+            identifier="DOC-001",
+            expiration_date=date.today() + timedelta(days=10),
+        ),
+        dto_document.DocumentCreate(
+            supplier_id=s1.id,
+            document_type_id=t2.id,
+            identifier="DOC-002",
+            expiration_date=date.today() + timedelta(days=20),
+        ),
+        dto_document.DocumentCreate(
+            supplier_id=s2.id,
+            document_type_id=t1.id,
+            identifier="DOC-003",
+            expiration_date=date.today() + timedelta(days=30),
+        ),
+    ]
+
+    created = [document_service.create_document(d, db_session) for d in docs]
+    return created, s1, s2, t1, t2
+
+
+class TestCreateDocumentService:
+    def test_if_returns_correct_response(self, db_session):
+        _clean_database(db_session)
+
+        supplier = _create_supplier(db_session, "12345678000190")
+        doc_type = _create_document_type(db_session, "Certificado Caixa")
+
+        create_dto = dto_document.DocumentCreate(
+            supplier_id=supplier.id,
+            document_type_id=doc_type.id,
+            identifier="ABC-123",
+            expiration_date=date.today() + timedelta(days=365),
+        )
+
+        response = document_service.create_document(create_dto, db_session)
+
+        assert isinstance(response, dto_document.DocumentResponse)
+        assert response.id == 1
+        assert response.supplier_id == supplier.id
+        assert response.document_type_id == doc_type.id
+        assert response.identifier == "ABC-123"
+
+    def test_if_returns_not_found_exception_if_document_type_does_not_exist(
+        self,
+        db_session
+    ):
+        _clean_database(db_session)
+        supplier = _create_supplier(db_session, cnpj="test")
+
+        with pytest.raises(NotFoundException) as e:
+            document_service.create_document(
+                dto_document.DocumentCreate(
+                    supplier_id=supplier.id,
+                    document_type_id=100000,
+                    expiration_date=date(2025, 1, 1),
+                    identifier="123"
+                ),
+                db_session
+            )
+        assert "document_type" in str(e.value)
+        assert "id" in str(e.value)
+
+
+class TestGetDocumentsService:
+    def test_no_filter_returns_paginated_response(self, db_session):
+        _clean_database(db_session)
+        _seed_documents(db_session)
+
+        filt = dto_document.DocumentFilter()
+        response = document_service.get_documents(filt, db_session)
+
+        assert isinstance(response, dto_responses.PaginatedResponse)
+        assert isinstance(response.meta, dto_responses.PageMeta)
+
+        meta = response.meta
+        assert meta.page == 1
+        assert meta.per_page == 10
+        assert meta.total_items == 3
+        assert meta.total_pages == 1
+        assert meta.has_next is False
+        assert meta.has_previous is False
+
+        for item in response.data:
+            assert isinstance(item, dto_document.DocumentResponse)
+
+    def test_filter_by_supplier_id(self, db_session):
+        _clean_database(db_session)
+        created, s1, *_ = _seed_documents(db_session)
+
+        filt = dto_document.DocumentFilter(supplier_id=s1.id)
+        response = document_service.get_documents(filt, db_session)
+
+        assert isinstance(response, dto_responses.PaginatedResponse)
+        assert response.meta.total_items == 2
+        assert all(d.supplier_id == s1.id for d in response.data)
+
+    def test_filter_by_document_type_id(self, db_session):
+        _clean_database(db_session)
+        created, *_rest = _seed_documents(db_session)
+        _, _, t1, _t2 = _rest
+
+        filt = dto_document.DocumentFilter(document_type_id=t1.id)
+        response = document_service.get_documents(filt, db_session)
+
+        assert isinstance(response, dto_responses.PaginatedResponse)
+        assert response.meta.total_items == 2
+        assert all(d.document_type_id == t1.id for d in response.data)
+
+    def test_filter_by_identifier(self, db_session):
+        _clean_database(db_session)
+        created, *_ = _seed_documents(db_session)
+
+        filt = dto_document.DocumentFilter(identifier="DOC-002")
+        response = document_service.get_documents(filt, db_session)
+
+        assert response.meta.total_items == 1
+        assert response.data[0].identifier == "DOC-002"
+
+
+class TestGetDocumentByIdService:
+    def test_if_not_found_raises_404(self, db_session):
+        _clean_database(db_session)
+
+        with pytest.raises(NotFoundException) as e:
+            document_service.get_document_by_id(999999, db_session)
+
+        print(e)
+        assert e.value.resource == "id"
+        assert "id not found: 999999" in str(e.value)
+        assert "document" in str(e.value)
+
+    def test_if_found_returns_correct_response(self, db_session):
+        _clean_database(db_session)
+        created, *_ = _seed_documents(db_session)
+
+        response = document_service.get_document_by_id(created[0].id, db_session)
+
+        assert isinstance(response, dto_document.DocumentResponse)
+        assert response.id == created[0].id
+        assert response.identifier == created[0].identifier
+
+
