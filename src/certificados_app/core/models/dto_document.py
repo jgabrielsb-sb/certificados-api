@@ -11,9 +11,6 @@ class Document(BaseModel):
     """
     The document model.
     """
-    type: DocumentType
-    supplier: Supplier
-
     identifier: str
     expiration_date: date
 
