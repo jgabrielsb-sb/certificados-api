@@ -6,6 +6,7 @@ from certificados_app.api.v1.models.dto_document_type import (
     DocumentTypeCreate,
     DocumentTypeFilter,
 )
+from certificados_app.core.models import dto_document_type
 
 
 class TestCreateDocumentTypeRepo:
@@ -202,3 +203,43 @@ class TestGetDocumentTypesRepo:
         # Assert
         assert total_items == 0
         assert len(items) == 0
+
+class TestDocumentTypeGetByIDRepo:
+    def _clean_database(self, db_session):
+        """Helper method to clean the database before each test"""
+        from certificados_app.db.schemas import DocumentTypeSchema
+        db_session.query(DocumentTypeSchema).delete()
+        db_session.flush()
+
+    def test_get_document_type_by_id_success(self, db_session):
+        """Test getting a document type by id"""
+        # Arrange
+        self._clean_database(db_session)
+
+        document_type_create = DocumentTypeCreate(
+            name="test"
+        )
+
+        result = document_type_repo.create(document_type_create, db_session)
+        document_type_id = result.id
+        
+        # Act
+        document_type = document_type_repo.get_by_id(document_type_id, db_session)
+        
+        # Assert
+        assert document_type is not None
+        assert document_type.id == document_type_id
+        assert document_type.name == "test"
+
+    def test_get_document_type_by_id_not_found(self, db_session):
+        """Test getting a document type by id that does not exist"""
+        # Arrange
+        self._clean_database(db_session)
+        document_type_id = 1
+        
+        # Act
+        document_type = document_type_repo.get_by_id(document_type_id, db_session)
+        
+        # Assert
+        assert document_type is None
+        

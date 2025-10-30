@@ -36,5 +36,13 @@ def get(
     query = query.offset(offset).limit(document_type_filter.limit)
     return query.all(), total_items
 
+def get_by_id(
+    document_type_id: int,
+    session: Session,
+) -> Tuple[List[DocumentTypeSchema], int]:
+    return session.query(DocumentTypeSchema).filter(
+        DocumentTypeSchema.id == document_type_id
+    ).first()
+
 
 
