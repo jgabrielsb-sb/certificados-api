@@ -43,6 +43,7 @@ class LogFilter(BaseModel):
         description="Filter logs by level. Valid values: DEBUG, INFO, WARNING, ERROR, CRITICAL",
         examples=[Level.INFO, Level.ERROR]
     )
+    
     status: Optional[Status] = Field(
         None,
         description="Filter logs by status. Valid values: SUCCESS, FAILURE",
@@ -55,6 +56,7 @@ class LogFilter(BaseModel):
         description="Page number for pagination (starts at 1)",
         examples=[1, 2, 3]
     )
+
     limit: Optional[int] = Field(
         10,
         ge=1,
