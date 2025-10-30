@@ -9,6 +9,8 @@ from certificados_app.api.v1.services import supplier_service
 
 import pytest
 
+from certificados_app.api.v1.services.exceptions import NotFoundException
+
 app = create_app()
 client = TestClient(app)
 
@@ -93,8 +95,60 @@ class TestGetSupplierController:
         assert response.status_code == 200
         assert response.json() == expected_response.model_dump(mode="json")
 
-    
+class TestGetSupplierByID:
+    def test_get_supplier_by_id_when_not_found(
+        self,
+        monkeypatch,
+    ):
+        supplier_id = 1000000
 
+        def fake_get_supplier_by_id(
+            supplier_id: int,
+            session,
+        ):
+            raise NotFoundException(
+                resource="id",
+                identifier=supplier_id
+            )
+
+        monkeypatch.setattr(
+            supplier_service, 
+            "get_supplier_by_id",
+            fake_get_supplier_by_id
+        )
+
+        response = client.get(f"/api/v1/suppliers/{supplier_id}")
+
+        response.status_code == 404
+
+        assert response.json()["status_code"] == 404
+        assert response.json()["message"] == f"id not found: {supplier_id}"
+
+    def test_get_supplier_by_id_when_found(
+        self,
+        monkeypatch,
+    ):
+        supplier_id = 1
+
+        supplier_response = dto_supplier.SupplierResponse(
+            id=supplier_id,
+            cnpj="12345678912"
+        )
+
+        def fake_get_supplier_by_id(
+            supplier_id: int,
+            session,
+        ):
+            return supplier_response
+
+        monkeypatch.setattr(supplier_service, "get_supplier_by_id", fake_get_supplier_by_id)
+
+        response = client.get(f"/api/v1/suppliers/{supplier_id}")
+
+        assert response.status_code == 200
+        assert response.json() == supplier_response.model_dump(mode="json")
+ 
+        
     
 
 

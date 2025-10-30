@@ -66,6 +66,30 @@ async def get_suppliers(
         session=session
     )
 
+@router.get(
+    "/{supplier_id}",
+    response_model=dto_supplier.SupplierResponse,
+    status_code=200,
+    responses={
+        404: {
+            "description": "Log not found",
+            "model": dto_responses.Error404Response
+        },
+        422: {
+            "description": "Unprocessable Entity",
+            "model": dto_responses.Error422Response
+        }
+    }
+)
+async def get_supplier_by_id(
+    supplier_id: int,
+    session: Generator[Session, Any, None] = Depends(get_db)
+):
+    return supplier_service.get_supplier_by_id(
+        supplier_id,
+        session
+    )
+
 
 
 
