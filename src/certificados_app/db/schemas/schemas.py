@@ -75,7 +75,7 @@ class DocumentSchema(BaseSchema):
     """
     __tablename__ = "documents"
 
-    type_id = Column[int](Integer, ForeignKey("document_types.id"), nullable=False) # the id of the document type
+    document_type_id = Column[int](Integer, ForeignKey("document_types.id"), nullable=False) # the id of the document type
     supplier_id = Column[int](Integer, ForeignKey("suppliers.id"), nullable=False) # the id of the supplier
     identifier = Column[str](String, nullable=False) # the identifier of the document
     expiration_date = Column[date](Date, nullable=False) # the expiration date of the document
