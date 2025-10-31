@@ -11,8 +11,8 @@ clean:
 db-create:
 	uv run src/certificados_app/db/scripts/create_database.py
 
-db-restart:
-
+db-insert-initial-data:
+	uv run src/certificados_app/db/scripts/insert_initial_data.py
 
 
 	
