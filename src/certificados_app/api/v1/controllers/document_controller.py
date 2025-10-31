@@ -63,3 +63,21 @@ async def get_documents(
         document_filter=document_filter, 
         session=session
     )
+
+@router.get(
+    "/{document_id}",
+    response_model=dto_document.DocumentResponse,
+    status_code=200,
+    summary="Get document by id",
+    responses={
+        404: {"description": "Document not found", "model": dto_responses.Error404Response},
+    },
+)
+async def get_document_by_id(
+    document_id: int,
+    session: Annotated[Session, Depends(get_db)],
+) -> dto_document.DocumentResponse:
+    return document_service.get_document_by_id(
+        document_id=document_id,
+        session=session
+    )

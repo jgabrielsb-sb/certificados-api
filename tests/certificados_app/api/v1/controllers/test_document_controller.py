@@ -216,4 +216,53 @@ class TestCreateDocumentController:
         )
 
         assert response.status_code == 201
+
+class TestGetDocumentByIdController:
+
+    def test_get_document_by_id_not_found(
+        self,
+        monkeypatch
+    ):
+        def fake_get_document_by_id(
+            document_id: int,
+            session,
+        ):
+            raise NotFoundException(
+                resource="id",
+                identifier=document_id,
+                object="document"
+            )
         
+        monkeypatch.setattr(document_service, "get_document_by_id", fake_get_document_by_id)
+
+        response = client.get(
+            "api/v1/documents/1",
+        )
+
+        assert response.status_code == 404
+        assert "id not found" in response.json()["message"]
+        assert "document" in response.json()["message"]
+
+    def test_get_document_by_id_success(
+        self,
+        monkeypatch
+    ):
+        def fake_get_document_by_id(
+            document_id: int,
+            session,
+        ):
+            return dto_document.DocumentResponse(
+                id=1,
+                supplier_id=1,
+                document_type_id=1,
+                identifier="1",
+                expiration_date=date(2025,1,1)
+            )
+        
+        monkeypatch.setattr(document_service, "get_document_by_id", fake_get_document_by_id)
+
+        response = client.get(
+            "api/v1/documents/1",
+        )
+
+        assert response.status_code == 200
