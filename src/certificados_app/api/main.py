@@ -56,8 +56,16 @@ def create_app() -> FastAPI:
             "description": "Log management endpoints (API v1)",
         },
         {
-            "name": "v1/certificados",
-            "description": "Certificado management endpoints (API v1)",
+            "name": "v1/document-types",
+            "description": "Document type management endpoints (API v1)",
+        },
+        {
+            "name": "v1/documents",
+            "description": "Document management endpoints (API v1)",
+        },
+        {
+            "name": "v1/suppliers",
+            "description": "Supplier management endpoints (API v1)",
         },
     ]
 
