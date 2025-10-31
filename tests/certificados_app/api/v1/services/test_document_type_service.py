@@ -24,7 +24,7 @@ def _create_test_document_types(db_session):
     ]
     created = []
     for t in types:
-        created.append(document_type_service.create_supplier(t, db_session))
+        created.append(document_type_service.create_document_type(t, db_session))
     return created
 
 
@@ -34,7 +34,7 @@ class TestCreateDocumentTypeService:
 
         create_dto = dto_document_type.DocumentTypeCreate(name="Certificado Caixa")
 
-        response = document_type_service.create_supplier(create_dto, db_session)
+        response = document_type_service.create_document_type(create_dto, db_session)
 
         assert isinstance(response, dto_document_type.DocumentTypeResponse)
         assert response.id == 1
@@ -107,7 +107,7 @@ class TestGetDocumentTypeByIdService:
         _clean_database(db_session)
 
         create_dto = dto_document_type.DocumentTypeCreate(name="Teste Serviço")
-        created = document_type_service.create_supplier(create_dto, db_session)
+        created = document_type_service.create_document_type(create_dto, db_session)
 
         response = document_type_service.get_document_type_by_id(created.id, db_session)
 
