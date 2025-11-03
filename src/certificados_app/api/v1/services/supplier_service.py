@@ -24,6 +24,16 @@ def create_supplier(
     Returns:
         The created supplier
     """
+    # check if the supplier already exists;
+    # will raise NotFoundException if not
+    supplier_db = supplier_repo.get_supplier_by_cnpj(supplier_create.cnpj, session)
+    if supplier_db:
+        raise ConflictException(
+            resource="cnpj",
+            identifier=supplier_create.cnpj,
+            object="supplier",
+        )
+        
     supplier_db = supplier_repo.create(supplier_create, session)
     supplier_response = dto_supplier.SupplierResponse(**supplier_db.__dict__)
     session.commit()

@@ -25,3 +25,20 @@ class NotFoundException(ServiceException):
         self.resource = resource
         self.identifier = identifier
         self.object = object
+
+class ConflictException(ServiceException):
+    """
+    Exception raised when the requested element already exists
+    """
+    def __init__(
+        self, 
+        resource: str, 
+        identifier: str, 
+        object: str,
+    ): 
+        msg = f"object {object} of {resource} already exists: {identifier}"
+        
+        super().__init__(msg)
+        self.resource = resource
+        self.identifier = identifier
+        self.object = object

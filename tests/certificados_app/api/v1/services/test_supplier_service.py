@@ -2,7 +2,10 @@ from datetime import datetime
 from certificados_app.api.v1.models import dto_supplier
 from certificados_app.api.v1.services import supplier_service
 from certificados_app.api.v1.models import dto_responses
-from certificados_app.api.v1.services.exceptions import NotFoundException
+from certificados_app.api.v1.services.exceptions import (
+    NotFoundException, 
+    ConflictException
+)
 
 import pytest
 
@@ -57,6 +60,24 @@ class TestCreateSupplierService:
         
         assert response.id == 1
         assert response.cnpj == supplier_create.cnpj
+
+    def test_if_supplier_already_exists_returns_conflict_exception(self, db_session):
+        _clean_database(db_session)
+        _create_test_suppliers(db_session)
+
+        supplier_create = dto_supplier.SupplierCreate(
+            cnpj="12345678008191"
+        )
+        
+        with pytest.raises(ConflictException) as e:
+            supplier_service.create_supplier(
+                supplier_create,
+                db_session
+            )
+
+        assert e.value.resource == "cnpj"
+        assert e.value.identifier == supplier_create.cnpj
+        assert e.value.object == "supplier"
 
 class TestGetSuppliersService:
     def test_if_no_filter_returns_correct_response(self, db_session):
