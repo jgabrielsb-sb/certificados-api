@@ -22,8 +22,8 @@ router = APIRouter(
     "/",
     status_code=201,
     responses={
-        400: {
-            "description": "Bad Request",
+        404: {
+            "description": "Not found: if supplier or document_type is not found",
             "model": dto_responses.Error404Response
         },
         422: {
