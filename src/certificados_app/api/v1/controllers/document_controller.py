@@ -45,7 +45,7 @@ async def create_document(
     "",
     response_model=dto_responses.PaginatedResponse[dto_document.DocumentResponse],
     status_code=200,
-    summary="Get logs with optional filters",
+    summary="Get documents with optional filters",
     responses={
         404: {"description": "Document not found", "model": dto_responses.Error404Response},
         422: {"description": "Unprocessable Entity", "model": dto_responses.Error422Response},
@@ -56,7 +56,7 @@ async def get_documents(
     session: Annotated[Session, Depends(get_db)],
 ) -> dto_responses.PaginatedResponse[dto_document.DocumentResponse]:
     """
-    Get logs with optional filtering.
+    Get documents with optional filtering.
     All parameters should be passed as query parameters in the URL.
     """
     return document_service.get_documents(

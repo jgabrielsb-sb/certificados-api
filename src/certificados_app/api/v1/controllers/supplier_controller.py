@@ -36,7 +36,7 @@ router = APIRouter(
         }
     }
 )
-async def create_log(
+async def create_supplier(
     supplier_create: dto_supplier.SupplierCreate,
     session: Generator[Session, Any, None] = Depends(get_db)
 ):
