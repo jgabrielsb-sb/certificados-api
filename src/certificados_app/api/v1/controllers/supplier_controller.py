@@ -51,7 +51,7 @@ async def create_supplier(
 
 @router.get(
     "/",
-    response_model=dto_responses.PaginatedResponse[dto_supplier.SupplierCreate],
+    response_model=dto_responses.PaginatedResponse[dto_supplier.SupplierResponse],
     status_code=200,
     responses={
         422: {"description": "Unprocessable Entity", "model": dto_responses.Error422Response},
