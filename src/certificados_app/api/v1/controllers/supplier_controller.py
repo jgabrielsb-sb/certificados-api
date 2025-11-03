@@ -30,6 +30,10 @@ router = APIRouter(
             "description": "Bad Request",
             "model": dto_responses.Error404Response
         },
+        409: {
+            "description": "Conflict",
+            "model": dto_responses.Error409Response
+        },
         422: {
             "description": "Unprocessable Entity",
             "model": dto_responses.Error422Response

@@ -48,6 +48,18 @@ def create_app() -> FastAPI:
                 timestamp=datetime.now().isoformat(),
             ).model_dump(mode='json')
         )
+
+    @app.exception_handler(ConflictException)
+    async def conflict_exception_handler(request: Request, exc: ConflictException):
+        return JSONResponse(
+            status_code=409,
+            content=dto_responses.Error409Response(
+                message=str(exc),
+                path=str(request.url),
+                timestamp=datetime.now().isoformat(),
+            ).model_dump(mode='json')
+        )
+
     # Configure OpenAPI tags for documentation organization
     # Tags use "version/resource" format to create hierarchical sections
     app.openapi_tags = [

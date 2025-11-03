@@ -9,7 +9,10 @@ from certificados_app.api.v1.services import supplier_service
 
 import pytest
 
-from certificados_app.api.v1.services.exceptions import NotFoundException
+from certificados_app.api.v1.services.exceptions import (
+    NotFoundException,
+    ConflictException
+)
 
 app = create_app()
 client = TestClient(app)
@@ -51,6 +54,37 @@ class TestCreateSupplierController:
         assert response.status_code == 422
         
         assert "Invalid request body or parameters" in response.json()["message"]
+
+    def test_create_supplier_when_supplier_already_exists(
+        self,
+        monkeypatch,
+    ):
+        def fake_create_supplier(
+            supplier_create: dto_supplier.SupplierCreate,
+            session,
+        ):
+            raise ConflictException(
+                resource="cnpj",
+                identifier="12345678912",
+                object="supplier"
+            )
+
+        monkeypatch.setattr(supplier_service, "create_supplier", fake_create_supplier)
+
+        supplier_create = dto_supplier.SupplierCreate(
+            cnpj="12345678912"
+        )
+
+        response = client.post(
+            "api/v1/suppliers/",
+            json=supplier_create.model_dump(mode="json")
+        )
+
+        assert response.status_code == 409
+        assert response.json()["status_code"] == 409
+        assert "supplier" in response.json()["message"]
+        assert "cnpj" in response.json()["message"]
+        assert "12345678912" in response.json()["message"]
 
 class TestGetSupplierController:
 

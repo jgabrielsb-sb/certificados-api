@@ -83,4 +83,21 @@ class Error422Response(BaseModel):
         }
     }
 
+class Error409Response(BaseModel):
+    status_code: int = 409
+    error: str = "Conflict"
+    message: str 
+    path: Optional[str]
+    timestamp: Optional[str] 
 
+    model_config = {
+        "json_schema_extra": {
+            "example": {
+                "status_code": 409,
+                "error": "Conflict",
+                "message": "Supplier with cnpj 12345678912 already exists",
+                "path": "/api/v1/suppliers/",
+                "timestamp": "2025-10-28T16:02:00Z"
+            }
+        }
+    }
