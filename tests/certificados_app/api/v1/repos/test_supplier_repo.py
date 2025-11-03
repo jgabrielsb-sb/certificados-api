@@ -273,3 +273,76 @@ class TestGetSupplierByIdRepo:
         assert result.cnpj == supplier_data.cnpj
         assert result.created_at is not None
         assert result.updated_at is not None
+
+class TestGetSupplierByCnpjRepo:
+    
+    def _clean_database(self, db_session):
+        """Helper method to clean the database before each test"""
+        from certificados_app.db.schemas import SupplierSchema
+        db_session.query(SupplierSchema).delete()
+        db_session.flush()
+    
+    def _create_test_supplier(self, db_session):
+        """Helper method to create a test supplier"""
+        supplier_data = SupplierCreate(cnpj="12345678000190")
+        return supplier_repo.create(supplier_data, db_session)
+    
+    def test_get_supplier_by_cnpj_success(self, db_session):
+        """Test getting a supplier by valid ID"""
+        # Arrange
+        self._clean_database(db_session)
+        created_supplier = self._create_test_supplier(db_session)
+        cnpj = created_supplier.cnpj
+        
+        # Act
+        result = supplier_repo.get_supplier_by_cnpj(cnpj, db_session)
+        
+        # Assert
+        assert result is not None
+        assert result.cnpj == cnpj
+        assert result.cnpj == "12345678000190"
+    
+    def test_get_supplier_by_cnpj_not_found(self, db_session):
+        """Test getting a supplier with non-existent ID"""
+        # Arrange
+        self._clean_database(db_session)
+        
+        # Act
+        result = supplier_repo.get_supplier_by_cnpj("99999999000199", db_session)
+        
+        # Assert
+        assert result is None
+    
+    def test_get_supplier_by_cnpj_return_type(self, db_session):
+        """Test that get_by_id returns the correct type"""
+        # Arrange
+        self._clean_database(db_session)
+        created_supplier = self._create_test_supplier(db_session)
+        
+        # Act
+        result = supplier_repo.get_supplier_by_cnpj(created_supplier.cnpj, db_session)
+        
+        # Assert
+        from certificados_app.db.schemas import SupplierSchema
+        assert isinstance(result, SupplierSchema)
+        assert hasattr(result, 'id')
+        assert hasattr(result, 'cnpj')
+        assert isinstance(result.id, int)
+        assert isinstance(result.cnpj, str)
+    
+    def test_get_supplier_by_cnpj_database_integrity(self, db_session):
+        """Test that get_by_id retrieves correct data from database"""
+        # Arrange
+        self._clean_database(db_session)
+        supplier_data = SupplierCreate(cnpj="98765432000111")
+        created_supplier = supplier_repo.create(supplier_data, db_session)
+        db_session.flush()
+        
+        # Act
+        result = supplier_repo.get_supplier_by_cnpj(created_supplier.cnpj, db_session)
+        
+        # Assert
+        assert result is not None
+        assert result.cnpj == created_supplier.cnpj
+
+

@@ -64,4 +64,19 @@ def get_by_id(
         SupplierSchema
     ).filter(SupplierSchema.id == supplier_id).first()
 
+def get_supplier_by_cnpj(
+    cnpj: str,
+    session: Session
+) -> dto_supplier.SupplierResponse:
+    """
+    Get a supplier by cnpj
+    Arguments:
+        cnpj: The cnpj of the supplier to get
+    """
+    return session.query(
+        SupplierSchema
+    ).filter(SupplierSchema.cnpj == cnpj).first()
+
+    
+
 
