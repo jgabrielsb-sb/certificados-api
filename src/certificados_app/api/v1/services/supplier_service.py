@@ -26,6 +26,7 @@ def create_supplier(
     """
     supplier_db = supplier_repo.create(supplier_create, session)
     supplier_response = dto_supplier.SupplierResponse(**supplier_db.__dict__)
+    session.commit()
     return supplier_response
 
 def get_suppliers(

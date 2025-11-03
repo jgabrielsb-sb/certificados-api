@@ -34,6 +34,7 @@ def create_document(
     document_dto = dto_document.DocumentResponse(
         **document_db.__dict__
     )
+    session.commit()
     return document_dto
 
 def get_documents(

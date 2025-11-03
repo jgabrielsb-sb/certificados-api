@@ -22,6 +22,7 @@ def create_log(
         session
     )
     log_response = dto_logs.LogResponse(**log_db.__dict__)  
+    session.commit()
     return log_response
 
 def get_logs(
