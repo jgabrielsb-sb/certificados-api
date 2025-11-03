@@ -36,7 +36,7 @@ async def create_document_type(
     document_type_create: dto_document_type.DocumentTypeCreate,
     session: Generator[Session, Any, None] = Depends(get_db)
 ) -> dto_document_type.DocumentTypeResponse:
-    return document_type_service.create_supplier(
+    return document_type_service.create_document_type(
         document_type_create,
         session
     )

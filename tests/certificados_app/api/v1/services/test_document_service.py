@@ -29,7 +29,7 @@ def _create_supplier(db_session, cnpj: str):
 
 def _create_document_type(db_session, name: str):
     # Note: service uses create_supplier naming for document type creation
-    return document_type_service.create_supplier(dto_document_type.DocumentTypeCreate(name=name), db_session)
+    return document_type_service.create_document_type(dto_document_type.DocumentTypeCreate(name=name), db_session)
 
 
 def _seed_documents(db_session):

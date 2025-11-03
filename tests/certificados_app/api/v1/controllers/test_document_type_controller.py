@@ -101,7 +101,7 @@ class TestCreateDocumentTypeController:
                 name="Certificado Caixa",
             )
 
-        monkeypatch.setattr(document_type_service, "create_supplier", fake_create_supplier)
+        monkeypatch.setattr(document_type_service, "create_document_type", fake_create_supplier)
        
         
         response = client.post(
