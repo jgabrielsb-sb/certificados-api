@@ -16,7 +16,21 @@ client = TestClient(app)
 
 class TestCreateSupplierController:
 
-    def test_create_supplier_sucess(self):
+    def test_create_supplier_sucess(
+        self,
+        monkeypatch,
+    ):
+        def fake_create_supplier(
+            supplier_create: dto_supplier.SupplierCreate,
+            session,
+        ):
+            return dto_supplier.SupplierResponse(
+                id=1,
+                cnpj="12345678912",
+            )
+
+        monkeypatch.setattr(supplier_service, "create_supplier", fake_create_supplier)
+
         supplier_create = dto_supplier.SupplierCreate(
             cnpj="12345678912"
         )
@@ -119,8 +133,7 @@ class TestGetSupplierByID:
 
         response = client.get(f"/api/v1/suppliers/{supplier_id}")
 
-        response.status_code == 404
-
+        assert response.status_code == 404
         assert response.json()["status_code"] == 404
         assert response.json()["message"] == f"id not found: {supplier_id}"
 
