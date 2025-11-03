@@ -72,11 +72,14 @@ def get_supplier_by_cnpj(
     Get a supplier by cnpj
     Arguments:
         cnpj: The cnpj of the supplier to get
+        session: The database session
+    Returns:
+        The supplier if found, None otherwise
     """
     return session.query(
         SupplierSchema
     ).filter(SupplierSchema.cnpj == cnpj).first()
 
-    
+
 
 
