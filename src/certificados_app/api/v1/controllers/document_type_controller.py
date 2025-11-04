@@ -60,7 +60,7 @@ async def get_document_types(
     All parameters should be passed as query parameters in the URL.
     """
     return document_type_service.get_document_type(
-        supplier_filter=document_type_filter, 
+        document_type_filter=document_type_filter, 
         session=session
     )
 

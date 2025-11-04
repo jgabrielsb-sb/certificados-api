@@ -39,7 +39,7 @@ class TestGetDocumentTypesController:
         expected_response,
     ):
         def fake_get_document_type(
-            supplier_filter: dto_document_type.DocumentTypeFilter,
+            document_type_filter: dto_document_type.DocumentTypeFilter,
             session,
         ):
             return expected_response
@@ -57,7 +57,7 @@ class TestGetDocumentTypesController:
         expected_response,
     ):
         def fake_get_document_type(
-            supplier_filter: dto_document_type.DocumentTypeFilter,
+            document_type_filter: dto_document_type.DocumentTypeFilter,
             session,
         ):
             return expected_response
