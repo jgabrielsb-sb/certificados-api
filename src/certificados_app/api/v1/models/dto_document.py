@@ -9,7 +9,7 @@ from datetime import date
 class DocumentCreate(Document):
     supplier_id: int = Field(..., description="supplier foreign key id")
     document_type_id: int = Field(..., description="document type foreign key id")
-    base64_pdf: bytes = Field(..., description="Base64 data string of the pdf file")
+    base64_pdf: str = Field(..., description="Base64 string of the pdf file")
 
 class DocumentCreateRepo(Document):
     supplier_id: int = Field(..., description="supplier foreign key id")

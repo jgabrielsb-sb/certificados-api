@@ -17,7 +17,7 @@ from certificados_app.core.config import settings
 from certificados_app.api.v1.services.exceptions import *
 
 from sqlalchemy.orm import Session
-
+from pathlib import Path    
 import os
 
 
@@ -46,7 +46,8 @@ def create_document(
         )
 
     # check if the file is a valid PDF
-    pdf_bytes = document_create.base64_pdf
+    import base64
+    pdf_bytes = base64.b64decode(document_create.base64_pdf)
     if not pdf_bytes.startswith(b"%PDF-"):
         raise InvalidFileException(
             message="The document file must be a PDF",
@@ -56,7 +57,9 @@ def create_document(
     file_name = f"{supplier.cnpj}_{document_type.name.replace(' ', '_')}_{document_create.identifier}.pdf"
 
     # save the file
-    file_path = os.path.join(pdf_files_dir, file_name)
+    file_path = Path(pdf_files_dir).joinpath(file_name)
+    file_path.parent.mkdir(parents=True, exist_ok=True)  # Creates all parent dirs if needed
+    Path(file_path).touch()  # Now this will work
     with open(file_path, "wb") as f:
         f.write(pdf_bytes)
 
@@ -64,7 +67,7 @@ def create_document(
     # create the document
     document_create_repo = dto_document.DocumentCreateRepo(
         **document_create.model_dump(),
-        pdf_path=file_path
+        pdf_path=str(file_path)
     )
     document_db = document_repo.create(
         document_create_repo, 
@@ -72,7 +75,7 @@ def create_document(
     )
     document_dto = dto_document.DocumentResponse(
         **document_db.__dict__,
-        base64_pdf=pdf_bytes,
+        base64_pdf=document_create.base64_pdf,
     )
     session.commit()
     return document_dto

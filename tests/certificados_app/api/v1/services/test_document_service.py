@@ -2,6 +2,8 @@ import pytest
 import tempfile
 import os
 from datetime import date, timedelta
+from pathlib import Path
+import base64
 
 from certificados_app.api.v1.models import (
     dto_document,
@@ -19,6 +21,7 @@ from certificados_app.api.v1.services.exceptions import (
     InvalidFileException,
     ConflictException,
 )
+
 
 
 def _clean_database(db_session):
@@ -51,27 +54,30 @@ def _seed_documents(db_session, pdf_files_dir):
     t1 = _create_document_type(db_session, "Certidão Negativa")
     t2 = _create_document_type(db_session, "Alvará")
 
+    pdf_content = b"%PDF-1.0"
+    base64_encoded = base64.b64encode(pdf_content).decode("utf-8")
+
     docs = [
         dto_document.DocumentCreate(
             supplier_id=s1.id,
             document_type_id=t1.id,
             identifier="DOC-001",
             expiration_date=date.today() + timedelta(days=10),
-            base64_pdf=b"%PDF-1.0",
+            base64_pdf=base64_encoded,
         ),
         dto_document.DocumentCreate(
             supplier_id=s1.id,
             document_type_id=t2.id,
             identifier="DOC-002",
             expiration_date=date.today() + timedelta(days=20),
-            base64_pdf=b"%PDF-1.0",
+            base64_pdf=base64_encoded,
         ),
         dto_document.DocumentCreate(
             supplier_id=s2.id,
             document_type_id=t1.id,
             identifier="DOC-003",
             expiration_date=date.today() + timedelta(days=30),
-            base64_pdf=b"%PDF-1.0",
+            base64_pdf=base64_encoded,
         ),
     ]
 
@@ -86,12 +92,15 @@ class TestCreateDocumentService:
         supplier = _create_supplier(db_session, "12345678000190")
         doc_type = _create_document_type(db_session, "Certificado Caixa")
 
+        pdf_content = b"%PDF-1.0"
+        base64_encoded = base64.b64encode(pdf_content).decode("utf-8")
+
         create_dto = dto_document.DocumentCreate(
             supplier_id=supplier.id,
             document_type_id=doc_type.id,
             identifier="ABC-123",
             expiration_date=date.today() + timedelta(days=365),
-            base64_pdf=b"%PDF-1.0",
+            base64_pdf=base64_encoded,
         )
 
         response = document_service.create_document(create_dto, db_session, pdf_files_dir=pdf_files_dir)
@@ -101,17 +110,17 @@ class TestCreateDocumentService:
         assert response.supplier_id == supplier.id
         assert response.document_type_id == doc_type.id
         assert response.identifier == "ABC-123"
-        assert response.base64_pdf == b"%PDF-1.0"
+        assert response.base64_pdf == base64_encoded
         
         # Verify file was created
         expected_file_name = f"{supplier.cnpj}_{doc_type.name.replace(' ', '_')}_{create_dto.identifier}.pdf"
-        expected_file_path = os.path.join(pdf_files_dir, expected_file_name)
-        assert os.path.exists(expected_file_path)
+        expected_file_path = Path(pdf_files_dir).joinpath(expected_file_name)
+        assert expected_file_path.exists()
         
         # Verify file content
         with open(expected_file_path, "rb") as f:
             file_content = f.read()
-        assert file_content == b"%PDF-1.0"
+        assert file_content == pdf_content
 
     def test_if_returns_not_found_exception_if_document_type_does_not_exist(
         self,
@@ -120,6 +129,8 @@ class TestCreateDocumentService:
     ):
         _clean_database(db_session)
         supplier = _create_supplier(db_session, cnpj="test")
+        pdf_content = b"%PDF-1.0"
+        base64_encoded = base64.b64encode(pdf_content).decode("utf-8")
 
         with pytest.raises(NotFoundException) as e:
             document_service.create_document(
@@ -128,7 +139,7 @@ class TestCreateDocumentService:
                     document_type_id=100000,
                     expiration_date=date(2025, 1, 1),
                     identifier="123",
-                    base64_pdf=b"%PDF-1.0",
+                    base64_pdf=base64_encoded,
                 ),
                 db_session,
                 pdf_files_dir=pdf_files_dir
@@ -145,6 +156,9 @@ class TestCreateDocumentService:
         supplier = _create_supplier(db_session, "12345678000190")
         doc_type = _create_document_type(db_session, "Certificado Caixa")
 
+        pdf_content = b"%INVALID-PDF-CONTENT"
+        base64_encoded = base64.b64encode(pdf_content).decode("utf-8")
+
         with pytest.raises(InvalidFileException) as e:
             document_service.create_document(
                 dto_document.DocumentCreate(
@@ -152,7 +166,7 @@ class TestCreateDocumentService:
                     document_type_id=doc_type.id,
                     identifier="ABC-123",
                     expiration_date=date.today() + timedelta(days=365),
-                    base64_pdf=b"INVALID-PDF-CONTENT",
+                    base64_pdf=base64_encoded,
                 ),
                 db_session,
                 pdf_files_dir=pdf_files_dir
@@ -169,6 +183,9 @@ class TestCreateDocumentService:
         supplier = _create_supplier(db_session, "12345678000190")
         doc_type = _create_document_type(db_session, "Certificado Caixa")
 
+        pdf_content = b"%PDF-1.0"
+        base64_encoded = base64.b64encode(pdf_content).decode("utf-8")
+
         # Create first document
         document_service.create_document(
             dto_document.DocumentCreate(
@@ -176,7 +193,7 @@ class TestCreateDocumentService:
                 document_type_id=doc_type.id,
                 identifier="ABC-123",
                 expiration_date=date.today() + timedelta(days=365),
-                base64_pdf=b"%PDF-1.0",
+                base64_pdf=base64_encoded,
             ),
             db_session,
             pdf_files_dir=pdf_files_dir
@@ -190,7 +207,7 @@ class TestCreateDocumentService:
                     document_type_id=doc_type.id,
                     identifier="ABC-123",
                     expiration_date=date.today() + timedelta(days=365),
-                    base64_pdf=b"%PDF-1.0",
+                    base64_pdf=base64_encoded,
                 ),
                 db_session,
                 pdf_files_dir=pdf_files_dir
@@ -223,7 +240,7 @@ class TestGetDocumentsService:
 
         for item in response.data:
             assert isinstance(item, dto_document.DocumentResponse)
-            assert item.base64_pdf == b"%PDF-1.0"
+            assert item.base64_pdf == "%PDF-1.0".encode("utf-8").decode("utf-8")
 
     def test_filter_by_supplier_id(self, db_session, pdf_files_dir):
         _clean_database(db_session)
@@ -235,7 +252,7 @@ class TestGetDocumentsService:
         assert isinstance(response, dto_responses.PaginatedResponse)
         assert response.meta.total_items == 2
         assert all(d.supplier_id == s1.id for d in response.data)
-        assert all(d.base64_pdf == b"%PDF-1.0" for d in response.data)
+        assert all(d.base64_pdf == "%PDF-1.0".encode("utf-8").decode("utf-8") for d in response.data)
 
     def test_filter_by_document_type_id(self, db_session, pdf_files_dir):
         _clean_database(db_session)
@@ -248,7 +265,7 @@ class TestGetDocumentsService:
         assert isinstance(response, dto_responses.PaginatedResponse)
         assert response.meta.total_items == 2
         assert all(d.document_type_id == t1.id for d in response.data)
-        assert all(d.base64_pdf == b"%PDF-1.0" for d in response.data)
+        assert all(d.base64_pdf == "%PDF-1.0".encode("utf-8").decode("utf-8") for d in response.data)
 
     def test_filter_by_identifier(self, db_session, pdf_files_dir):
         _clean_database(db_session)
@@ -259,7 +276,7 @@ class TestGetDocumentsService:
 
         assert response.meta.total_items == 1
         assert response.data[0].identifier == "DOC-002"
-        assert response.data[0].base64_pdf == b"%PDF-1.0"
+        assert response.data[0].base64_pdf == "%PDF-1.0".encode("utf-8").decode("utf-8")
 
 
 class TestGetDocumentByIdService:
@@ -282,6 +299,6 @@ class TestGetDocumentByIdService:
         assert isinstance(response, dto_document.DocumentResponse)
         assert response.id == created[0].id
         assert response.identifier == created[0].identifier
-        assert response.base64_pdf == b"%PDF-1.0"
+        assert response.base64_pdf == "%PDF-1.0".encode("utf-8").decode("utf-8")
 
 
