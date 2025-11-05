@@ -18,8 +18,8 @@ class TestService:
                 sinks="not a list"
             )
 
-            assert "sinks" in e.value.message
-            assert "must be a list" in e.value.message
+        assert "sinks" in str(e.value)
+        assert "must be a list" in str(e.value)
 
     def test_if_raise_value_error_if_sinks_not_a_list_of_log_sink_objects(
         self,
@@ -30,8 +30,8 @@ class TestService:
                 sinks=["not a log sink", "not a log sink"]
             )
 
-            assert "sinks" in e.value.message
-            assert "must be a list of LogSink objects" in e.value.message
+        assert "sinks" in str(e.value)
+        assert "must be a list of LogSink objects" in str(e.value)
 
     def test_sucess_case(
         self,
