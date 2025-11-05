@@ -13,10 +13,10 @@ class LogService:
 
         self.sinks = sinks
 
-    async def register(self, event: dto_logs.BaseLog):
+    def register(self, event: dto_logs.BaseLog):
         for sink in self.sinks:
             try:
-                await sink.write(event)
+                sink.write(event)
             except Exception as e:
                 print("Error registering log: ", e)
 
