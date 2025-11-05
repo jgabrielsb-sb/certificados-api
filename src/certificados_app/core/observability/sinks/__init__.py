@@ -1,0 +1,1 @@
+from .psycopg_sink import PsycopgEventSink
