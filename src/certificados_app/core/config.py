@@ -17,6 +17,8 @@ class Settings(BaseSettings):
     DB_HOST: str = 'localhost'
     DB_PORT: int = 5432
     DB_NAME: str
+
+    PDF_FILES_DIR: str
     
     # API Settings
     API_PREFIX: str = "/api"
