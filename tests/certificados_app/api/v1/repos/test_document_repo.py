@@ -7,9 +7,10 @@ from certificados_app.api.v1.repos import (
     document_type_repo,
 )
 from certificados_app.api.v1.models.dto_document import (
-    DocumentCreate,
+    DocumentCreateRepo,
     DocumentFilter,
 )
+from certificados_app.db.schemas.schemas import DocumentSchema
 
 
 def _create_supplier(session, cnpj: str):
@@ -37,11 +38,12 @@ class TestCreateDocumentRepo:
         supplier = _create_supplier(db_session, "12345678000190")
         doc_type = _create_document_type(db_session, "Certificado Caixa")
 
-        doc = DocumentCreate(
+        doc = DocumentCreateRepo(
             supplier_id=supplier.id,
             document_type_id=doc_type.id,
             identifier="ABC-123",
             expiration_date=date.today() + timedelta(days=365),
+            pdf_path="path/to/pdf",
         )
 
         # Act
@@ -66,11 +68,12 @@ class TestCreateDocumentRepo:
         supplier = _create_supplier(db_session, "11122233000144")
         doc_type = _create_document_type(db_session, "Licença Ambiental")
 
-        doc = DocumentCreate(
+        doc = DocumentCreateRepo(
             supplier_id=supplier.id,
             document_type_id=doc_type.id,
             identifier="XYZ-999",
             expiration_date=date.today() + timedelta(days=30),
+            pdf_path="path/to/pdf",
         )
 
         # Act
@@ -98,23 +101,26 @@ class TestGetDocumentRepo:
         dtype2 = _create_document_type(db_session, "Alvará")
 
         docs = [
-            DocumentCreate(
+            DocumentCreateRepo(
                 supplier_id=supplier1.id,
                 document_type_id=dtype1.id,
                 identifier="DOC-001",
                 expiration_date=date.today() + timedelta(days=10),
+                pdf_path="path/to/pdf",
             ),
-            DocumentCreate(
+            DocumentCreateRepo(
                 supplier_id=supplier1.id,
                 document_type_id=dtype2.id,
                 identifier="DOC-002",
                 expiration_date=date.today() + timedelta(days=20),
+                pdf_path="path/to/pdf",
             ),
-            DocumentCreate(
+            DocumentCreateRepo(
                 supplier_id=supplier2.id,
                 document_type_id=dtype1.id,
                 identifier="DOC-003",
                 expiration_date=date.today() + timedelta(days=30),
+                pdf_path="path/to/pdf",
             ),
         ]
 
@@ -218,5 +224,65 @@ class TestGetDocumentRepo:
         for d in items:
             assert d.expiration_date >= start
             assert d.expiration_date <= end
+
+class TestGetByIdentifierRepo:
+
+    def _clean_database(self, db_session):
+        from certificados_app.db.schemas import DocumentSchema, SupplierSchema, DocumentTypeSchema
+        db_session.query(DocumentSchema).delete()
+        db_session.query(SupplierSchema).delete()
+        db_session.query(DocumentTypeSchema).delete()
+        db_session.flush()
+
+    def _seed_documents(self, db_session):
+        supplier1 = _create_supplier(db_session, "11111111000111")
+        supplier2 = _create_supplier(db_session, "22222222000122")
+        dtype1 = _create_document_type(db_session, "Certidão Negativa")
+        dtype2 = _create_document_type(db_session, "Alvará")
+
+        docs = [
+            DocumentCreateRepo(
+                supplier_id=supplier1.id,
+                document_type_id=dtype1.id,
+                identifier="DOC-001",
+                expiration_date=date.today() + timedelta(days=10),
+                pdf_path="path/to/pdf",
+            ),
+            DocumentCreateRepo(
+                supplier_id=supplier1.id,
+                document_type_id=dtype2.id,
+                identifier="DOC-002",
+                expiration_date=date.today() + timedelta(days=20),
+                pdf_path="path/to/pdf",
+            ),
+            DocumentCreateRepo(
+                supplier_id=supplier2.id,
+                document_type_id=dtype1.id,
+                identifier="DOC-003",
+                expiration_date=date.today() + timedelta(days=30),
+                pdf_path="path/to/pdf",
+            ),
+        ]
+
+        created = [document_repo.create(d, db_session) for d in docs]
+        return created, supplier1, supplier2, dtype1, dtype2
+
+    def test_get_by_identifier_when_document_exists(self, db_session):
+        self._clean_database(db_session)
+        self._seed_documents(db_session)
+
+        document = document_repo.get_by_identifier("DOC-003", db_session)
+
+        assert isinstance(document, DocumentSchema)
+        assert document.identifier == "DOC-003"
+
+    def test_get_by_identifier_when_document_does_not_exist(self, db_session):
+        self._clean_database(db_session)
+        self._seed_documents(db_session)
+
+        document = document_repo.get_by_identifier("NON EXISTENT", db_session)
+
+        assert document is None
+
 
 
