@@ -11,7 +11,9 @@ class Settings(BaseSettings):
         env_file_encoding="utf-8"
     )
 
-    DB_DRIVER: str = 'postgresql+psycopg'
+    DB_DRIVER: str = 'postgresql'
+    DB_LIBRARY: str = 'psycopg'
+
     DB_USER: str = 'postgres'
     DB_PASSWORD: str = 'postgres'
     DB_HOST: str = 'localhost'
@@ -28,5 +30,9 @@ class Settings(BaseSettings):
     @property
     def DB_URL(self) -> str:
         return f"{self.DB_DRIVER}://{self.DB_USER}:{self.DB_PASSWORD}@{self.DB_HOST}:{self.DB_PORT}/{self.DB_NAME}"
+    
+    @property
+    def DB_URL_WITH_LIBRARY(self) -> str:
+        return f"{self.DB_DRIVER}+{self.DB_LIBRARY}://{self.DB_USER}:{self.DB_PASSWORD}@{self.DB_HOST}:{self.DB_PORT}/{self.DB_NAME}"
 
 settings = Settings()
