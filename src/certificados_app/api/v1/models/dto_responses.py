@@ -40,7 +40,10 @@ class PaginatedResponse(BaseModel, Generic[T]):
     data: List[T]
     meta: PageMeta
 
-class Error400Response(BaseModel):
+class ErrorResponse(BaseModel):
+    pass
+
+class Error400Response(ErrorResponse):
     status_code: int = 400
     error: str = "Bad Request"
     message: str 
@@ -59,7 +62,7 @@ class Error400Response(BaseModel):
         }
     }
 
-class Error404Response(BaseModel):
+class Error404Response(ErrorResponse):
     status_code: int = 404 
     error: str = "Not Found"
     message: str 
@@ -78,7 +81,7 @@ class Error404Response(BaseModel):
         }
     }
 
-class Error422Response(BaseModel):
+class Error422Response(ErrorResponse):
     status_code: int = 422
     error: str = "Unprocessable Entity"
     message: str 
@@ -102,7 +105,7 @@ class Error422Response(BaseModel):
         }
     }
 
-class Error409Response(BaseModel):
+class Error409Response(ErrorResponse):
     status_code: int = 409
     error: str = "Conflict"
     message: str 
