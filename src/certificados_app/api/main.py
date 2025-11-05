@@ -60,6 +60,17 @@ def create_app() -> FastAPI:
             ).model_dump(mode='json')
         )
 
+    @app.exception_handler(InvalidFileException)
+    async def invalid_file_exception_handler(request: Request, exc: InvalidFileException):
+        return JSONResponse(
+            status_code=400,
+            content=dto_responses.Error400Response(
+                message=str(exc),
+                path=str(request.url),
+                timestamp=datetime.now().isoformat(),
+            ).model_dump(mode='json')
+        )
+
     # Configure OpenAPI tags for documentation organization
     # Tags use "version/resource" format to create hierarchical sections
     app.openapi_tags = [
