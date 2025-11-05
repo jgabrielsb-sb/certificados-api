@@ -108,6 +108,7 @@ class TestCreateDocumentController:
             document_type_id=document_type_id,
             identifier="ABC123",
             expiration_date=date(2025,1,1),
+            base64_pdf=b"%PDF-1.0"
         )
 
         def fake_get_supplier_by_id(
@@ -153,6 +154,7 @@ class TestCreateDocumentController:
             document_type_id=1,
             identifier="ABC123",
             expiration_date=date(2025,1,1),
+            base64_pdf=b"%PDF-1.0"
         )
 
         def fake_get_supplier_by_id(
@@ -199,7 +201,8 @@ class TestCreateDocumentController:
                 supplier_id=1,
                 document_type_id=1,
                 identifier="1",
-                expiration_date=date(2025,1,1)
+                expiration_date=date(2025,1,1),
+                base64_pdf=b"%PDF-1.0"
             )
 
         monkeypatch.setattr(document_service, "create_document", fake_create_document)
@@ -211,7 +214,8 @@ class TestCreateDocumentController:
                 supplier_id=1,
                 document_type_id=1,
                 identifier="1",
-                expiration_date=date(2025,1,1)
+                expiration_date=date(2025,1,1),
+                base64_pdf=b"%PDF-1.0"
             ).model_dump(mode="json"),
         )
 
@@ -256,7 +260,8 @@ class TestGetDocumentByIdController:
                 supplier_id=1,
                 document_type_id=1,
                 identifier="1",
-                expiration_date=date(2025,1,1)
+                expiration_date=date(2025,1,1),
+                base64_pdf=b"%PDF-1.0"
             )
         
         monkeypatch.setattr(document_service, "get_document_by_id", fake_get_document_by_id)
