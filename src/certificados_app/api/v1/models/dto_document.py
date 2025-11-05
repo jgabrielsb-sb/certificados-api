@@ -14,7 +14,7 @@ class DocumentCreate(Document):
 class DocumentCreateRepo(Document):
     supplier_id: int = Field(..., description="supplier foreign key id")
     document_type_id: int = Field(..., description="document type foreign key id")
-    path_pdf: str = Field(..., description="PDF file path")
+    pdf_path: str = Field(..., description="PDF file path")
 
 class DocumentResponse(DocumentCreate):
     id: int
