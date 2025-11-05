@@ -26,7 +26,7 @@ class BaseLog(BaseModel):
     message: str # the message of the log
     status: Status # the status of the log
 
-    metadata: Optional[dict[str, Any]] = None # the metadata of the log
+    request_id: Optional[str] = None # to identify the API request that generated the log
     details: Optional[dict[str, Any]] = None # the details of the log
     result: Optional[Any] = None # the result of the log
 
