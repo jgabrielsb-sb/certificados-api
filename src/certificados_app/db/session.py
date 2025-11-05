@@ -14,7 +14,7 @@ from certificados_app.db.schemas.schemas import Base
 
 # Create SQLAlchemy engine
 engine = create_engine(
-    settings.DB_URL,
+    settings.DB_URL_WITH_LIBRARY,
     pool_pre_ping=True,
     pool_size=5,
     max_overflow=10
