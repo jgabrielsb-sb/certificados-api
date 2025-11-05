@@ -21,9 +21,9 @@ class PsycopgEventSink(LogSink):
             cur.execute(
                 f"""
                 INSERT INTO {self.table_name}
-                (timestamp, facility, event_name, level, message, status, details, result)
+                (timestamp, facility, event_name, level, message, status, details, result, request_id)
                 VALUES (%(timestamp)s, %(facility)s, %(event_name)s, %(level)s, %(message)s, %(status)s,
-                        %(details)s::jsonb, %(result)s::jsonb)
+                        %(details)s::jsonb, %(result)s::jsonb, %(request_id)s)
                 """,
                 {
                     **payload,

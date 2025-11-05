@@ -61,6 +61,7 @@ def test_write_inserts_expected_sql_and_params():
         status=Status.SUCCESS,
         details={"status_code": 200, "route": "/api/v1/foo"},
         result=None,
+        request_id="1234567890",
     )
 
     with patch("certificados_app.core.observability.sinks.psycopg_sink.psycopg.connect", connect_mock):
@@ -76,7 +77,7 @@ def test_write_inserts_expected_sql_and_params():
 
     # SQL text contains table and columns (basic check)
     assert "INSERT INTO events" in sql_arg
-    assert "(timestamp, facility, event_name, level, message, status, details, result)" in sql_arg
+    assert "(timestamp, facility, event_name, level, message, status, details, result, request_id)" in sql_arg
 
     # Params: details/result must be JSON-serialized by the sink
     assert params["timestamp"] == "2025-11-05T12:00:00Z"
