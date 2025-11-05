@@ -79,6 +79,7 @@ class DocumentSchema(BaseSchema):
     supplier_id = Column[int](Integer, ForeignKey("suppliers.id"), nullable=False) # the id of the supplier
     identifier = Column[str](String, nullable=False) # the identifier of the document
     expiration_date = Column[date](Date, nullable=False) # the expiration date of the document
+    pdf_path = Column[str](String, nullable=False)
 
     supplier = relationship("SupplierSchema", back_populates="documents")
     type = relationship("DocumentTypeSchema", back_populates="documents")

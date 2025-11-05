@@ -4,6 +4,18 @@ class ServiceException(Exception):
     """
     pass
 
+class InvalidFileException(ServiceException):
+    """
+    Exception raised when the sent file is invalid
+    for some reason
+    """
+    def __init__(
+        self,
+        message: str
+    ):
+        super().__init__(message)
+        self.message = message
+
 
 class NotFoundException(ServiceException):
     """
