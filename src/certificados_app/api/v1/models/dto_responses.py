@@ -40,6 +40,25 @@ class PaginatedResponse(BaseModel, Generic[T]):
     data: List[T]
     meta: PageMeta
 
+class Error400Response(BaseModel):
+    status_code: int = 400
+    error: str = "Bad Request"
+    message: str 
+    path: Optional[str]
+    timestamp: Optional[str] 
+
+    model_config = {
+        "json_schema_extra": {
+            "example": {
+                "status_code": 400,
+                "error": "Bad Request",
+                "message": "Invalid file",
+                "path": "/api/v1/documents/",
+                "timestamp": "2025-10-28T16:02:00Z"
+            }
+        }
+    }
+
 class Error404Response(BaseModel):
     status_code: int = 404 
     error: str = "Not Found"
