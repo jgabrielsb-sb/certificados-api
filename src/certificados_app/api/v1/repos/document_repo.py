@@ -8,7 +8,7 @@ from certificados_app.db.schemas import (
 )
 
 def create(
-    document: dto_document.DocumentCreate,
+    document: dto_document.DocumentCreateRepo,
     session: Session,
 ) -> DocumentSchema:
     """
@@ -75,5 +75,18 @@ def get_by_id(
     return session.query(
         DocumentSchema
     ).filter(DocumentSchema.id == document_id).first()
+
+def get_by_identifier(
+    document_identifier: str,
+    session: Session,
+): 
+    """
+    Get a document by identifier
+    """
+    return session.query(
+        DocumentSchema
+    ).filter(DocumentSchema.identifier == document_identifier).first()
+
+
 
 
