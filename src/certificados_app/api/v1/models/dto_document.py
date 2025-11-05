@@ -7,9 +7,14 @@ from pydantic import BaseModel, Field
 from datetime import date
 
 class DocumentCreate(Document):
-    supplier_id: int
-    document_type_id: int
+    supplier_id: int = Field(..., description="supplier foreign key id")
+    document_type_id: int = Field(..., description="document type foreign key id")
+    base64_pdf: str = Field(..., description="Base64 data string of the pdf file")
 
+class DocumentCreateRepo(Document):
+    supplier_id: int = Field(..., description="supplier foreign key id")
+    document_type_id: int = Field(..., description="document type foreign key id")
+    path_pdf: str = Field(..., description="PDF file path")
 
 class DocumentResponse(DocumentCreate):
     id: int
