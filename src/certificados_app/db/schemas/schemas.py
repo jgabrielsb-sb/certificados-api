@@ -12,7 +12,7 @@ from sqlalchemy import (
 )
 from sqlalchemy.orm import relationship
 
-from datetime import datetime, date
+from datetime import datetime, date, timezone
 
 Base = declarative_base()
 
@@ -24,8 +24,8 @@ class BaseSchema(Base):
     __abstract__ = True
 
     id = Column[int](Integer, primary_key=True, index=True)
-    created_at = Column[datetime](DateTime, default=datetime.now)
-    updated_at = Column[datetime](DateTime, default=datetime.now, onupdate=datetime.now) 
+    created_at = Column[datetime](DateTime, default=datetime.now(timezone.utc))
+    updated_at = Column[datetime](DateTime, default=datetime.now(timezone.utc), onupdate=datetime.now(timezone.utc)) 
 
 
 class LogSchema(BaseSchema):
@@ -41,7 +41,8 @@ class LogSchema(BaseSchema):
     event_name = Column[str](String, nullable=False) # the name of the event that generated the log
     level = Column[str](String, nullable=False) # the level of the log
     message = Column[str](String, nullable=False) # the message of the log
-
+    
+    request_id = Column[str](String, nullable=True) # the request id of the log
     status = Column[str](String, nullable=True) # the status of the log
     details = Column[dict[str, Any]](JSON, nullable=True) # the details of the log
     result = Column[Any](JSON, nullable=True) # the result of the log
