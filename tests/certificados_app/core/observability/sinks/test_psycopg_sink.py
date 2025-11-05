@@ -88,3 +88,4 @@ def test_write_inserts_expected_sql_and_params():
     # details/result are provided as JSON strings
     assert params["details"] == json.dumps({"status_code": 200, "route": "/api/v1/foo"})
     assert params["result"] == json.dumps(None)
+    assert params["request_id"] == "1234567890"
