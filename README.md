@@ -50,3 +50,15 @@ uv run pytest
 
 ### How to run on production ###
 
+To run on production, set the docker environement variable that are defined on .env.sample.
+
+Then, run:
+
+```bash
+docker compose up --build
+```
+
+
+
+
+
