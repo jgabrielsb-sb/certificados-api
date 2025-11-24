@@ -6,8 +6,14 @@ from certificados_app.db.session import session_maker
 
 DOCUMENT_TYPES_TO_INSERT = [
     dto_document_type.DocumentTypeCreate(
-        name="CERTIFICADO CAIXA"
-    )
+        name="Certidão Negativa Estadual"
+    ),
+    dto_document_type.DocumentTypeCreate(
+        name="Certidão Negativa Municipal"
+    ),
+    dto_document_type.DocumentTypeCreate(
+        name="Certidão Negativa FGTS"
+    ),
 ]
 
 if __name__ == "__main__":
