@@ -15,7 +15,7 @@ if config.config_file_name is not None:
     fileConfig(config.config_file_name)
 
 from src.certificados_app.core.config import settings
-config.set_main_option("sqlalchemy.url", settings.DB_URL)
+config.set_main_option("sqlalchemy.url", settings.DB_URL_WITH_LIBRARY)
 
 # add your model's MetaData object here
 # for 'autogenerate' support
