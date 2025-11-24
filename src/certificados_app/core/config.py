@@ -8,7 +8,8 @@ class Settings(BaseSettings):
     
     model_config = SettingsConfigDict(
         env_file=".env", 
-        env_file_encoding="utf-8"
+        env_file_encoding="utf-8",
+        extra='allow'
     )
 
     DB_DRIVER: str = 'postgresql'
@@ -26,7 +27,7 @@ class Settings(BaseSettings):
     API_PREFIX: str = "/api"
     API_VERSION: str = "0.0.1"
     CORS_ORIGINS: list[str] = ["*"]
-    
+
     @property
     def DB_URL(self) -> str:
         return f"{self.DB_DRIVER}://{self.DB_USER}:{self.DB_PASSWORD}@{self.DB_HOST}:{self.DB_PORT}/{self.DB_NAME}"
