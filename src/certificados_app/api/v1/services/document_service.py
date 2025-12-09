@@ -17,6 +17,7 @@ from certificados_app.core.config import settings
 from certificados_app.api.v1.services.exceptions import *
 
 from sqlalchemy.orm import Session
+import base64
 from pathlib import Path    
 import os
 
@@ -91,13 +92,15 @@ def get_documents(
     )
 
     documents_dto = []
+
     for document_db in documents_db:
         with open(document_db.pdf_path, "rb") as f:
             pdf_bytes = f.read()
 
+        base64_pdf = base64.b64encode(pdf_bytes).decode("utf-8")
         documents_dto.append(dto_document.DocumentResponse(
             **document_db.__dict__,
-            base64_pdf=pdf_bytes
+            base64_pdf=base64_pdf
         ))
 
     total_pages = max(1, (total_items + document_filter.limit - 1) // document_filter.limit)
