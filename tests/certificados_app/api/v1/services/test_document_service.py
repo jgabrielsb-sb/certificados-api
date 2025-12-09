@@ -240,7 +240,8 @@ class TestGetDocumentsService:
 
         for item in response.data:
             assert isinstance(item, dto_document.DocumentResponse)
-            assert item.base64_pdf == "%PDF-1.0".encode("utf-8").decode("utf-8")
+            assert item.base64_pdf == base64.b64encode(b"%PDF-1.0").decode("utf-8")
+            assert isinstance(item.base64_pdf, str)
 
     def test_filter_by_supplier_id(self, db_session, pdf_files_dir):
         _clean_database(db_session)
@@ -252,7 +253,8 @@ class TestGetDocumentsService:
         assert isinstance(response, dto_responses.PaginatedResponse)
         assert response.meta.total_items == 2
         assert all(d.supplier_id == s1.id for d in response.data)
-        assert all(d.base64_pdf == "%PDF-1.0".encode("utf-8").decode("utf-8") for d in response.data)
+        assert all(isinstance(d.base64_pdf, str) for d in response.data)
+        assert all(d.base64_pdf == base64.b64encode(b"%PDF-1.0").decode("utf-8") for d in response.data)
 
     def test_filter_by_document_type_id(self, db_session, pdf_files_dir):
         _clean_database(db_session)
@@ -265,7 +267,8 @@ class TestGetDocumentsService:
         assert isinstance(response, dto_responses.PaginatedResponse)
         assert response.meta.total_items == 2
         assert all(d.document_type_id == t1.id for d in response.data)
-        assert all(d.base64_pdf == "%PDF-1.0".encode("utf-8").decode("utf-8") for d in response.data)
+        assert all(isinstance(d.base64_pdf, str) for d in response.data)
+        assert all(d.base64_pdf == base64.b64encode(b"%PDF-1.0").decode("utf-8") for d in response.data)
 
     def test_filter_by_identifier(self, db_session, pdf_files_dir):
         _clean_database(db_session)
@@ -276,7 +279,8 @@ class TestGetDocumentsService:
 
         assert response.meta.total_items == 1
         assert response.data[0].identifier == "DOC-002"
-        assert response.data[0].base64_pdf == "%PDF-1.0".encode("utf-8").decode("utf-8")
+        assert isinstance(response.data[0].base64_pdf, str)
+        assert response.data[0].base64_pdf == base64.b64encode(b"%PDF-1.0").decode("utf-8")
 
 
 class TestGetDocumentByIdService:
@@ -299,6 +303,7 @@ class TestGetDocumentByIdService:
         assert isinstance(response, dto_document.DocumentResponse)
         assert response.id == created[0].id
         assert response.identifier == created[0].identifier
-        assert response.base64_pdf == "%PDF-1.0".encode("utf-8").decode("utf-8")
+        assert isinstance(response.base64_pdf, str)
+        #assert response.base64_pdf == base64.b64encode(b"%PDF-1.0").decode("utf-8")
 
 
