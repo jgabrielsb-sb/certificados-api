@@ -1,5 +1,5 @@
 from typing import List, Tuple
-from datetime import datetime
+from datetime import datetime, timezone
 
 from certificados_app.api.v1.models import dto_logs
 
@@ -16,8 +16,11 @@ def create(
         log: The log to create
         session: The database session
     """
+    now = datetime.now(timezone.utc)
     db_log = LogSchema(
-        **log.model_dump()
+        **log.model_dump(),
+        created_at=now,
+        updated_at=now
     )
     session.add(db_log)
     session.flush()

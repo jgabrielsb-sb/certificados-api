@@ -1,5 +1,5 @@
 from typing import List, Tuple
-from datetime import datetime
+from datetime import datetime, timezone
 
 from certificados_app.api.v1.models import dto_supplier 
 
@@ -16,8 +16,11 @@ def create(
         supplier: The supplier to create
         session: The database session
     """
+    now = datetime.now(timezone.utc)
     db_supplier = SupplierSchema(
-        **supplier.model_dump()
+        **supplier.model_dump(),
+        created_at=now,
+        updated_at=now
     )
     session.add(db_supplier)
     session.flush()

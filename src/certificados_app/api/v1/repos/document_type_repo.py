@@ -4,13 +4,17 @@ from certificados_app.db.schemas import DocumentTypeSchema
 from sqlalchemy.orm import Session
 
 from typing import Tuple, List
+from datetime import datetime, timezone
 
 def create(
     document_type_create: dto_document_type.DocumentTypeCreate,
     session: Session
 ) -> dto_document_type.DocumentTypeResponse:
+    now = datetime.now(timezone.utc)
     db_document_type = DocumentTypeSchema(
-        **document_type_create.model_dump()
+        **document_type_create.model_dump(),
+        created_at=now,
+        updated_at=now
     )
     session.add(db_document_type)
     session.flush()

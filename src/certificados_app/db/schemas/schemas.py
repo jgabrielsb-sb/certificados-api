@@ -24,8 +24,8 @@ class BaseSchema(Base):
     __abstract__ = True
 
     id = Column[int](Integer, primary_key=True, index=True)
-    created_at = Column[datetime](DateTime, default=datetime.now(timezone.utc))
-    updated_at = Column[datetime](DateTime, default=datetime.now(timezone.utc), onupdate=datetime.now(timezone.utc)) 
+    created_at = Column[datetime](DateTime, nullable=False)
+    updated_at = Column[datetime](DateTime, nullable=False) 
 
 
 class LogSchema(BaseSchema):

@@ -6,6 +6,7 @@ from certificados_app.api.v1.models import dto_document
 from certificados_app.db.schemas import (
     DocumentSchema,
 )
+from datetime import datetime, timezone
 
 def create(
     document: dto_document.DocumentCreateRepo,
@@ -15,8 +16,11 @@ def create(
     Create a new document. If the referenced supplier or document type do not exist,
     create them on the fly based on supplier.cnpj and type.name.
     """
+    now = datetime.now(timezone.utc)
     db_document = DocumentSchema(
-        **document.model_dump()
+        **document.model_dump(),
+        created_at=now,
+        updated_at=now
     )
     session.add(db_document)
     session.flush()
